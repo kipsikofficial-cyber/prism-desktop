@@ -1,83 +1,127 @@
-# Prism Black
+Prism Black
 
-A fast, OLED-first desktop AI workspace built with **Rust** and **Tauri v2** for **macOS** and **Windows**.
+A fast, OLED-first desktop and mobile AI workspace built with Rust and Tauri v2 for macOS, Windows, and Android.
 
-> Independent desktop client (`v4.0.0`). Not affiliated with or endorsed by Google LLC, OpenAI, or Anthropic.
+Independent client (v5.1.0) by PARALLAX. Not affiliated with or endorsed by Google LLC, OpenAI, or Anthropic.
 
-## Key Features
+Key Features
 
-- **Multi-provider workspace:** Connect **Google (Antigravity / Gemini)**, **OpenAI (ChatGPT / Codex)**, and **Anthropic (Claude)** via browser CLI sign-in or direct API keys (`AIza…`, `AQ.…`, `sk-…`). Only verified connected accounts and accessible models are used.
-- **Cross-provider automatic failover:** When the active provider fails with a fallback-eligible error (`RATE_LIMIT`, `MODEL_QUOTA_EXHAUSTED`, `ACCOUNT_QUOTA_EXHAUSTED`, `PROVIDER_UNAVAILABLE`, `AUTH_ERROR`, `NETWORK_ERROR`, `TIMEOUT`, or `MODEL_NOT_AVAILABLE`), Prism automatically routes the request to the next **independent connected provider** (`Google ↔ OpenAI ↔ Anthropic`) rather than masking it as a same-company switch. Candidates are scored by capability tier, context window fit, coding/reasoning suitability, and priority order; if no equal-tier model is available, Prism picks the closest alternative and displays an explicit downgrade notice. Only 1 connected provider means no fake switching; `INVALID_REQUEST`, `UNKNOWN_ERROR`, and user cancellations never switch providers unnecessarily. Cooldowns prevent hammering already-exhausted providers and automatically return to your primary provider after recovery (unless **Stay on fallback model** is enabled).
-- **10-category error diagnostics (no false exit-code-3 quota alerts):** CLI exit code `3` is never assumed to mean exhausted quota. Prism parses `AGY_ERROR` JSON plus combined redacted `stderr`/`stdout` and classifies every failure into `RATE_LIMIT`, `MODEL_QUOTA_EXHAUSTED`, `ACCOUNT_QUOTA_EXHAUSTED`, `PROVIDER_UNAVAILABLE`, `AUTH_ERROR`, `NETWORK_ERROR`, `TIMEOUT`, `MODEL_NOT_AVAILABLE`, `INVALID_REQUEST`, or `UNKNOWN_ERROR` (with redacted diagnostic output when the cause cannot be confirmed).
-- **Transparent quota reporting:** Read-only quota telemetry (`src-tauri/src/quotas.rs`) cleanly distinguishes `complete`, `partial` (incomplete windows — explicitly never treated as exhausted), `rate_limited`, `model_exhausted`, `account_exhausted`, `unavailable`, and `unknown`.
-- **Persistent Antigravity streaming (`src-tauri/src/agy_session.rs`):** Keeps a pre-warmed `agy --input-format stream-json --output-format stream-json --disable-slash-commands` session alive, reuses `conversation_id` across turns, sends casual greetings verbatim without heavy wrappers, and streams tokens/thoughts live over the `prism-stream` event (keeping `orchestrator` on one-shot execution).
-- **Redesigned Settings with search:** Six clear categories (**General**, **Providers**, **Failover**, **AI & Actions**, **Appearance**, **Advanced**) with global instant search, plain-language descriptions, impact tags, warnings for autonomous execution, unified provider health/quota cards, and a redacted diagnostic & failover event history.
-- **Timeouts (aligned across UI, Rust backend, and docs):**
-  - **AI requests** (`api.rs`, `agy_session.rs`): configurable in **Settings → AI & Actions** (`5 min`, `10 min`, `30 min`, or the default maximum ceiling of **60 minutes / 3,600 s** — infinite blocking is disabled; stop any request immediately with `■` or `Esc`).
-  - **Standard shell commands** (`actions.rs` `DEFAULT_SHELL_TIMEOUT_SECS`): **10 minutes (600 s)**.
-  - **Long build commands** (`actions.rs` `BUILD_SHELL_TIMEOUT_SECS` — Cargo, Tauri, Gradle, Xcode, Flutter, npm/vite/next, PyInstaller, Docker, FFmpeg, etc.): **60 minutes (3,600 s)** finite hard cap (no `wait_secs = 0` infinite waits; immediately cancelable).
-  - **Public URL fetches** (`actions.rs` `fetch_url`): **12 s** per hop (8 s connect timeout, max 4 verified redirects).
-  - **HTTP connect timeout** (`api.rs` `build_client`): **20 s**.
-- **Single-button in-place prompt improver (`✦`):** Rewrites drafts inside the input box via fast Gemini Flash endpoints with one-click Undo (`↩`).
-- **Bilingual UI (English / Russian):** Defaults to **English** and switches live in **Settings → General**.
-- **Built-in dependency checker:** Inspects Node.js, npm, Git, Python 3, provider CLIs, Rust/Cargo, Tauri CLI v2, Java JDK, and FFmpeg inside **Settings → Advanced**.
+Multi-Agent Room & Networked Sandbox
 
-## Security Model
+Autonomous Multi-Agent Room: Give your project folder and goal to multiple models at once (e.g., Gemini, Claude, GPT/Codex). Models autonomously assign roles (Architect, Developer, Reviewer/Tester), break the project into a structured checklist, collaborate through a 4-stage pipeline (1. Roles & Plan → 2. Discussion → 3. Sandbox → 4. Done), and pass work directly between each other.
 
-- **Backend-enforced Read-only mode (`config.rs`, `policy.rs`, `lib.rs`):** Execution mode (`read_only`, `ask`, `auto`) is stored in `config.json` (`chmod 0600` on Unix) and checked directly in Rust before every action, file write, shell command, checkpoint operation, terminal launch, or dependency install, taking the strictest value between stored backend state and the incoming request hint.
-- **Shell tokenizer & evasion defense (`policy.rs`):** Commands are parsed into unquoted/unescaped segments across quotes, backslash escapes, pipes (`|`), lists (`;`, `&&`, `||`), output redirections (`>`, `>>`), transparent wrappers (`env`, `xargs`, `command`, `nohup`, `timeout`), nested shells (`sh -c`, `bash -lc`, `eval`, `powershell -Command`), and recursively inspected command substitutions (`$(...)`, `` `...` ``, `<(...)`, `>(...)`). Destructive OS commands, split flags (`rm -r -f /`), zero-space pipes (`curl …|sh`), `$IFS` obfuscation, ANSI-C hex quoting, encoded PowerShell flags, redirections into system paths, and `.ssh`/`.gnupg`/`.aws`/`keychains` paths remain blocked regardless of UI mode.
-- **Permission re-checks:** Actions re-validate policy right before execution, and desktop cursor/keyboard actions re-check OS Accessibility permissions immediately prior to dispatch.
-- **SSRF & DNS-rebinding protection (`policy.rs`, `actions.rs`, `api.rs`):** `fetch_url` validates every hop manually (`redirect::Policy::none()`, max 4 hops), forbids `https → http` downgrades, rejects userinfo (`@`), non-80/443 ports, obfuscated decimal/hex/octal IPs, internal domains, and private/loopback/link-local/CGNAT/IPv4-mapped IPv6 addresses, and pins each hop to its validated resolved `SocketAddr` via `resolve_to_addrs()`.
-- **Content Security Policy (`src-tauri/tauri.conf.json`):** Restrictive CSP replaces `"csp": null` (`frame-src 'none'`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, constrained `connect-src`/`img-src`/`media-src`). Note: `'unsafe-inline'` remains present for `script-src` and `style-src` because the UI ships as a single static `dist/index.html` without an asset bundler.
-- **Child process cleanup:** CLI and shell subprocesses are isolated in their own Unix process group (`setpgid(0, 0)`) and terminated cleanly as a process tree (`SIGTERM` → `SIGKILL` on Unix; `taskkill /T /F` on Windows) on cancel, timeout, drop, and app exit (`RunEvent::Exit`).
-- **Update integrity & rollback (`updater.rs`, `update-macos.command`):** Rejects ZIP path traversal and symlinks, enforces app identifier `local.prismblack.studio`, blocks accidental version downgrades by default (opt-in `allow_downgrade`), verifies every source file against `CHECKSUMS.sha256` (plus optional Node.js `SHASUMS256.txt` and optional user-supplied ZIP SHA-256), and performs atomic `.prev` app-bundle replacement with automatic rollback on failure. *Limitation:* local source ZIP releases are SHA-256 integrity-verified rather than signed with an Apple Developer certificate or embedded publisher signing key (optional `minisign` hook activates if `PRISM_UPDATE_PUBKEY` and `<archive>.zip.minisig` are provided).
-- **Secret redaction:** Known API key and bearer token prefixes (`sk-`, `AIza`, `AQ.`, `ya29.`, `eyJhbGci`, `gho_`) are redacted from surfaced errors and the frontend diagnostic log. API keys are never hardcoded.
+Full User Control: Monitor progress live, toggle Pause between stages, pause/resume/stop execution at any time, and steer the team mid-run via the live intervention input.
 
-## Project Architecture
+Isolated Networked Sandbox (src-tauri/src/sandbox.rs): Runs agent shell and build commands inside a resource-capped Docker or Podman container (--memory=2g --cpus=2, mounted /workspace, toggleable --network=bridge|none), with automatic fallback to an isolated local project directory when no container engine is installed. Inline terminal cards display exit codes, engine badges, and trimmed stdout/stderr.
 
-```text
+Android Companion & Desktop LAN Bridge
+
+Desktop LAN Bridge (src-tauri/src/bridge.rs): Built-in zero-dependency HTTP/JSON gateway on port 17890 protected by constant-time Bearer token auth (PRISM-XXXX-XXXX) and one-click prism-bridge:// pairing from Room → Android Bridge.
+
+Prism Black Android (APK): Companion OLED mobile app (Capacitor 6, auto-built via GitHub Actions) featuring Chat with model handoff, Multi-Agent Room, Desktop Bridge pairing, and a live Remote Sandbox Terminal to execute commands on your PC over Wi-Fi LAN—or from anywhere via Tailscale or Cloudflare Tunnel.
+
+Smart Model Handoff & Coding Workspace
+
+Seamless Model Switching: Each chat maintains structured task state (goal, completed, pending, files, rollingSummary) with an inspectable Task Context Drawer, so switching from Gemini to Claude or GPT mid-task preserves full awareness of what is done and what remains.
+
+Built-in Code Runner & Package Installer (src-tauri/src/code_runner.rs): Detect runtimes, install packages, and execute code directly inside the workspace editor with process stop/cleanup support.
+
+Dual-Model «Think → Build» Mode: Optionally pair a reasoning model for planning with a coding model for execution.
+
+Multi-Provider Workspace & Automatic Failover: Connect Google (Antigravity / Gemini), OpenAI (ChatGPT / Codex), and Anthropic (Claude) via browser CLI sign-in or direct API keys (AIza…, AQ.…, sk-…). Automatic cross-provider failover routes eligible errors (RATE_LIMIT, MODEL_QUOTA_EXHAUSTED, PROVIDER_UNAVAILABLE, NETWORK_ERROR, TIMEOUT, etc.) to the next independent connected provider with explicit downgrade notices and cooldown recovery.
+
+Persistent Antigravity Streaming (agy_session.rs) & 10-Category Error Diagnostics: Pre-warmed stream-json sessions with live token/thought streaming, accurate 10-category error classification (no false exit-code-3 quota alerts), and read-only live quota telemetry (quotas.rs).
+
+Dot Voice Companion: Live voice calls with microphone level equalizer, push-to-talk, and multi-tier transcription fallback (OpenAI Transcriptions, macOS Apple Speech, or local whisper-cli) when an eligible ChatGPT / Codex account is connected.
+
+Native Desktop Polish, Performance & Notifications
+
+Frameless Windows Chrome & Animated First-Run Setup: Borderless native Windows window (set_decorations(false) + native shadow + custom top-right caption controls + WebView2 scroll-blur optimization) and an animated in-app First-Run Setup & Component Download screen with silent dependency installation (no terminal window popups).
+
+Native OS Notifications & Harmonic Chimes (system_ops.rs): Sends native macOS banners, Windows Toast notifications, and Linux notify-send alerts paired with subtle Web Audio chimes when AI replies finish, agents pause for input, or errors occur.
+
+Thermal & Battery Optimization: Timer-paced idle animations, 60fps-capped 3D Crystal-Glass WebGL2 Brain, and automatic unfocused-window CSS hibernation (prism-bg-idle) to keep laptops cool and quiet.
+
+Native App Ergonomics: Global text-selection lock on UI chrome (with selective text selection inside messages, code blocks, terminal, and inputs), Cmd/Ctrl+A guard, monochrome hairline OLED design with 1.5px stroke SVGs, and bilingual UI (English / Russian).
+
+Security Model
+
+Backend-Enforced Read-Only Mode (config.rs, policy.rs, lib.rs): Execution mode (read_only, ask, auto) is stored in config.json (0600 on Unix) and validated in Rust before every file write, shell command, sandbox execution, checkpoint, or dependency install.
+
+Shell Tokenizer & Evasion Defense (policy.rs): Parses quotes, pipes, command chains, redirections, transparent wrappers (env, xargs, nohup, timeout), nested shells, and command substitutions to block destructive OS commands and sensitive credential paths (.ssh, .gnupg, .aws, keychains).
+
+SSRF & DNS-Rebinding Protection (actions.rs, policy.rs): Manual redirect inspection (max 4 hops), no https → http downgrades, private/loopback/link-local IP blocking, and resolved SocketAddr pinning.
+
+Strict CSP & XSS Hardening (tauri.conf.json): Restrictive Content Security Policy (frame-src 'none', object-src 'none'), HTML attribute escaping, and blocked data:image/svg+xml Markdown image rendering.
+
+Bridge Authentication (bridge.rs): Constant-time Bearer token verification with one-click token rotation; never binds unauthenticated endpoints.
+
+Child Process Cleanup & Update Integrity (updater.rs): Process-tree termination on cancel/timeout/exit, SHA-256 verification against CHECKSUMS.sha256, symlink/traversal protection, and atomic rollback on macOS updates.
+
+Project Architecture
+
 prism-studio-ru-rust/
-├── CHECKSUMS.sha256             # SHA-256 manifest verified before updates/builds
-├── dist/index.html              # Single-file frontend (OLED UI, cross-provider failover, redesigned Settings)
+├── CHECKSUMS.sha256               # SHA-256 manifest verified before builds & updates
+├── dist/index.html                # Single-file OLED frontend (Chat, Code, Multi-Agent Room, Bridge UI)
+├── LICENSE                        # MIT License (PARALLAX)
+├── SECURITY.md                    # Responsible disclosure & security defaults
 ├── src-tauri/
-│   ├── Cargo.toml               # Rust dependencies (Tauri v2, tokio, reqwest, serde, sysinfo)
-│   ├── tauri.conf.json          # Window config, CSP, bundle icons, Windows WebView2 bootstrapper
+│   ├── Cargo.toml                 # Rust dependencies (Tauri v2, tokio, reqwest, serde, sysinfo, getrandom)
+│   ├── tauri.conf.json            # Window config, CSP, icons, Windows NSIS & WebView2 bootstrapper
 │   └── src/
-│       ├── lib.rs               # Tauri command registry, backend ExecutionMode enforcement & exit cleanup
-│       ├── agy_session.rs       # Persistent pre-warmed Antigravity CLI stream-json session manager
-│       ├── api.rs               # Provider routing, structured errors, finite timeout ceiling (3,600 s)
-│       ├── actions.rs           # Action runner, DNS-pinned fetch_url, process-tree cleanup, 600s/3600s caps
-│       ├── policy.rs            # ExecutionMode::ReadOnly, shell tokenizer, path & SSRF validation
-│       ├── oauth.rs             # CLI auth bridge, 10-category structured error taxonomy & secret redaction
-│       ├── quotas.rs            # Read-only live quota import & complete/partial/exhausted classification
-│       ├── models.rs            # Live model discovery & family-grouped sorting
-│       ├── media.rs             # Local media preview, Gemini/OpenAI image & video helpers
-│       ├── deps.rs              # Runtime environment probe & user-space installer
-│       ├── prompter.rs          # In-place fast Gemini Flash prompt rewriter
-│       ├── desktop_control.rs   # Optional screen capture, cursor & keyboard automation
-│       ├── system_ops.rs        # Metrics, workspace files, terminal launcher & checkpoints
-│       ├── config.rs            # Local config.json storage (keys + execution_policy, chmod 0600 on Unix)
-│       └── updater.rs           # Safe ZIP upgrade with symlink guard, semver check, SHA-256 & rollback
-├── update-macos.command         # Verified incremental macOS build & atomic install into /Applications
-├── build-macos.command          # Mirror of update-macos.command
-├── share-macos.command          # Build shareable .dmg installer
-├── build-windows.bat            # Build & update on Windows
-├── share-windows.ps1            # Build shareable Windows NSIS setup .exe
-└── .github/workflows/build.yml  # CI workflow for macOS & Windows bundles
-```
+│       ├── lib.rs                 # Tauri command registry, frameless Windows setup & exit cleanup
+│       ├── sandbox.rs             # Docker/Podman/local isolated networked sandbox engine
+│       ├── bridge.rs              # Zero-dependency LAN HTTP/JSON bridge for Prism Black Android
+│       ├── code_runner.rs         # Built-in code runner & package installer
+│       ├── agy_session.rs         # Persistent Antigravity CLI stream-json session manager
+│       ├── api.rs                 # Multi-provider routing, structured errors & finite timeouts
+│       ├── actions.rs             # Action runner, DNS-pinned fetch_url & process-tree cleanup
+│       ├── policy.rs              # ExecutionMode enforcement, shell tokenizer & SSRF guard
+│       ├── oauth.rs               # CLI auth bridge, 10-category error taxonomy & secret redaction
+│       ├── quotas.rs              # Read-only live quota telemetry
+│       ├── models.rs              # Live model discovery & family sorting
+│       ├── media.rs               # Local media preview & image/video helpers
+│       ├── deps.rs                # Runtime dependency scanner & silent installer
+│       ├── prompter.rs            # Fast in-place prompt improver
+│       ├── desktop_control.rs     # Optional screen capture & desktop input automation
+│       ├── system_ops.rs          # Native OS notifications, metrics, files & checkpoints
+│       ├── config.rs              # Local config.json storage (chmod 0600 on Unix)
+│       ├── dot.rs                 # Dot voice companion, TTS & multi-tier STT
+│       └── updater.rs             # Verified ZIP upgrade with SHA-256 & atomic rollback
+├── push-to-github.command         # One-click macOS push & release tag trigger
+├── build-macos.command            # Local macOS build & atomic install
+├── share-macos.command            # Build shareable macOS .dmg installer
+├── build-windows.bat              # Local Windows build
+├── share-windows.ps1              # Build shareable Windows NSIS setup .exe
+└── .github/workflows/build.yml    # Automated CI builds for macOS (.dmg) & Windows (.exe / .msi)
 
-## Build & Update
 
-### macOS (Apple Silicon & Intel)
+Automated Builds via GitHub Actions
 
-- **Install or update:** unzip the archive and double-click **`update-macos.command`** (reuses `~/Library/Application Support/PrismBlackRU/cargo-target`; chats, settings, and sessions stay intact). Flags: `--allow-downgrade`, `--skip-checksum`.
-- **Shareable `.dmg`:** double-click **`share-macos.command`**.
+Push the repository to main (or double-click push-to-github.command on macOS).
 
-### Windows (x64)
+GitHub Actions automatically verifies CHECKSUMS.sha256 and inline JavaScript syntax, then compiles:
 
-- **Install or update:** double-click **`build-windows.bat`**.
-- **Shareable `.exe`:** run **`share-windows.ps1`** (or double-click `share-windows.bat`).
+macOS Apple Silicon (aarch64 .dmg)
 
-## License
+macOS Intel (x86_64 .dmg)
 
-MIT
+Windows 10/11 x64 (.exe NSIS installer with automatic WebView2 bootstrapper & .msi)
+
+Download installers from Actions → Artifacts, or push a version tag (e.g. v5.1.0) to publish them directly under Releases.
+
+Make sure Settings → Actions → General → Workflow permissions is set to Read and write permissions so GitHub Actions can attach installers to Releases.
+
+Local Build
+
+macOS (Apple Silicon & Intel)
+
+Double-click build-macos.command (or share-macos.command to create a .dmg).
+
+Windows 10 / 11 (x64)
+
+Run build-windows.bat or powershell -ExecutionPolicy Bypass -File share-windows.ps1 to produce a standalone NSIS .exe installer.
+
+License
+
+MIT License © PARALLAX
