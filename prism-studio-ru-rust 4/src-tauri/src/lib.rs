@@ -25,7 +25,6 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 use std::path::PathBuf;
 use std::sync::{Mutex, RwLock};
-#[cfg(target_os = "macos")]
 use tauri::Manager;
 use tauri::State;
 
