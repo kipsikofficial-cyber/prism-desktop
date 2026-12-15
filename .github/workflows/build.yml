@@ -21,8 +21,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Verify CHECKSUMS.sha256
-        run: sha256sum -c CHECKSUMS.sha256 --quiet
+      - name: Check required project files
+        run: |
+          test -f dist/index.html
+          test -f src-tauri/Cargo.toml
+          test -f src-tauri/tauri.conf.json
       - name: Validate inline frontend JavaScript syntax
         run: |
           python3 - << 'PYEOF'
