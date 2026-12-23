@@ -1,0 +1,146 @@
+/* Prism Black RU v8.5.0 — macOS 27 ChatGPT Liquid Glass Theme (1-to-1) */
+:root {
+  --bg: #171719 !important;
+  --bg-0: #171719 !important;
+  --bg-1: #1c1c20 !important;
+  --bg-2: #232328 !important;
+  --surface: rgba(33, 33, 38, 0.84) !important;
+  --surface-2: rgba(42, 42, 48, 0.86) !important;
+  --panel: rgba(28, 28, 32, 0.88) !important;
+  --border: rgba(255, 255, 255, 0.085) !important;
+  --border-hi: rgba(255, 255, 255, 0.16) !important;
+  --text: #ececf1 !important;
+  --text-2: rgba(236, 236, 241, 0.72) !important;
+  --text-3: rgba(236, 236, 241, 0.46) !important;
+  --accent: #3b7bff !important;
+}
+
+html, body {
+  background: #171719 !important;
+  color: #ececf1 !important;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", system-ui, sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 1) Frosted Translucent Graphite Sidebar (1-to-1 ChatGPT macOS 27) */
+#sidebar, aside.sidebar {
+  background: linear-gradient(180deg, rgba(28, 28, 31, 0.90) 0%, rgba(23, 23, 26, 0.94) 100%) !important;
+  backdrop-filter: blur(28px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(165%) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.065) !important;
+}
+
+.nav-btn, .conv-item, .sidebar-item {
+  border-radius: 10px !important;
+  color: rgba(236, 236, 241, 0.78) !important;
+  transition: background 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms ease, transform 120ms ease !important;
+}
+.nav-btn:hover, .conv-item:hover {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: #ffffff !important;
+}
+.nav-btn.active, .conv-item.active {
+  background: rgba(255, 255, 255, 0.095) !important;
+  color: #ffffff !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+
+/* 2) Main Canvas & Header */
+.main, .main-stage, .chat-stage, #chatStage, .view-pane, .settings-body {
+  background: #171719 !important;
+}
+.topbar, header.topbar, .chat-topbar {
+  background: rgba(23, 23, 25, 0.78) !important;
+  backdrop-filter: blur(24px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(160%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.065) !important;
+}
+
+/* 3) Deep Translucent Cobalt Glass User Bubble (exact ChatGPT macOS 27 look) */
+.msg.user .msg-bubble,
+.msg-user .msg-bubble,
+.msg[data-role="user"] .msg-bubble,
+.user-msg .bubble,
+.bubble.user {
+  background: linear-gradient(180deg, rgba(29, 64, 124, 0.90) 0%, rgba(22, 50, 98, 0.94) 100%) !important;
+  backdrop-filter: blur(20px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
+  border: 1px solid rgba(96, 156, 255, 0.24) !important;
+  border-radius: 18px !important;
+  color: #f4f7ff !important;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+}
+
+/* 4) Floating Liquid Glass Composer Capsule */
+.composer, .composer-box, .composer-wrap, .input-box, .prompt-box {
+  background: linear-gradient(180deg, rgba(38, 38, 43, 0.84) 0%, rgba(30, 30, 35, 0.88) 100%) !important;
+  backdrop-filter: blur(26px) saturate(175%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(175%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.105) !important;
+  border-radius: 20px !important;
+  box-shadow:
+    0 12px 34px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
+}
+#sendBtn, .send-btn, .composer-send {
+  background: #3b7bff !important;
+  color: #ffffff !important;
+  border-color: rgba(120, 174, 255, 0.35) !important;
+  box-shadow: 0 4px 14px rgba(59, 123, 255, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+}
+#sendBtn:hover, .send-btn:hover {
+  background: #4e89ff !important;
+}
+
+/* 5) Frosted Liquid Glass Cards, Tool Outputs, Popovers & Settings Panels */
+.card, .tool-card, .code-card, .diff-card, .modal-card, .settings-modal, .settings-panel, .popover, .dropdown-menu, .pa-card, .sd-panel {
+  background: linear-gradient(180deg, rgba(34, 34, 39, 0.88) 0%, rgba(25, 25, 29, 0.94) 100%) !important;
+  backdrop-filter: blur(28px) saturate(175%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(175%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.095) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
+}
+
+.settings-row, .setting-row, .set-row {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.065) !important;
+}
+
+input, select, textarea {
+  border-color: rgba(255, 255, 255, 0.10) !important;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: rgba(96, 156, 255, 0.55) !important;
+}
+
+/* Subtle macOS scrollbar */
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.24); }
+
+
+/* Fluid Apple Spring Motion (Prism v8.6.0) */
+@keyframes prismSpringUp {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes prismPop {
+  from { opacity: 0; transform: scale(0.96) translateY(8px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+.msg, .message, .chat-msg {
+  animation: prismSpringUp 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.modal-card, .pa-card, .sd-panel, .popover, .dropdown-menu {
+  animation: prismPop 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+button, .nav-btn, .conv-item, .surf-btn, .tiny-btn {
+  transition: transform 130ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms ease, border-color 160ms ease, opacity 150ms ease !important;
+}
+button:active, .nav-btn:active, .conv-item:active {
+  transform: scale(0.965);
+}
+.composer:focus-within, .composer-box:focus-within, .prompt-box:focus-within {
+  border-color: rgba(96, 156, 255, 0.36) !important;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.48), 0 0 0 3px rgba(59, 123, 255, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+}

@@ -1,0 +1,39 @@
+#view-brain[data-scene="t800"] #brainModeBar,
+#view-brain[data-scene="off"] :is(#brainModeBar,#brain3dPulseBtn,#brain3dResetBtn,#brainOrbitHint,#brainLiveChip),
+#view-brain:not([data-scene="off"]) #sceneDisabled,
+#sceneError[hidden] {display:none!important}
+#view-brain[data-scene="off"] #prismBrainCanvas:not(.scene-leave) {visibility:hidden}
+#view-brain[data-scene="t800"] .brain-act-btn.is-primary {
+  background:#391a1c;border-color:#723435;color:#ffcec8
+}
+#view-brain[data-scene="t800"] .brain-act-btn.is-primary:hover {background:#522124}
+#view-brain .scene-notice {
+  position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;
+  color:#bec6d1;font-size:14px;text-align:center;padding:24px
+}
+#view-brain .brain-action-bar {flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 32px)}
+#view-brain .brain-orbit-hint {bottom:72px;max-width:calc(100% - 32px);pointer-events:none}
+#view-brain .brain-act-btn:focus-visible,.scene-slider input:focus-visible {
+  outline:2px solid #97c6fa;outline-offset:3px
+}
+#view-brain .brain-act-btn:active {transform:scale(.97)}
+#view-brain .brain-act-btn {transition:transform 150ms cubic-bezier(.22,1,.36,1)}
+.scene-desc {display:grid;gap:4px;flex:1;min-width:160px}
+.scene-range {display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.scene-slider {display:flex;align-items:center;gap:8px;min-width:184px;max-width:264px;flex:1}
+.scene-slider input {min-width:0;width:100%;height:24px;accent-color:var(--text,#a6bad1);cursor:pointer}
+.scene-slider input:disabled {opacity:.4;cursor:default}
+.scene-slider output {min-width:44px;text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
+.scene-enter {animation:scene-in 240ms cubic-bezier(.22,1,.36,1) both}
+.scene-leave {animation:scene-out 180ms cubic-bezier(.22,1,.36,1) both}
+@keyframes scene-in {from {opacity:0;transform:scale(.986)}to {opacity:1;transform:none}}
+@keyframes scene-out {from {opacity:1}to {opacity:0;transform:scale(.99)}}
+@media (prefers-reduced-motion: reduce){
+  .scene-enter,.scene-leave {animation:none!important}
+  #view-brain .brain-act-btn {transition:none!important}
+}
+@media (max-width:1040px){
+  #view-brain .brain-mode-bar {max-width:calc(100% - 32px);flex-wrap:wrap}
+  #view-brain .brain-act-btn {padding:0 10px}
+  #view-brain.has-return .brain-mode-bar {top:64px}
+}

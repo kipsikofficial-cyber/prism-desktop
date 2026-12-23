@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Prism uses the microphone for Dot voice calls and dictation. Audio is only captured while a call or dictation is active.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Prism uses macOS Speech Recognition to transcribe your voice during Dot calls and dictation.</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Prism uses Bluetooth to toggle or manage Bluetooth on your Mac when requested from your phone.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Prism uses the local network to discover and connect your phone over Wi-Fi.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_prismbridge._tcp</string>
+		<string>_prismhistory._tcp</string>
+	</array>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+	</dict>
+</dict>
+</plist>

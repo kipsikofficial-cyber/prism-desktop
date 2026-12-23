@@ -1,0 +1,112 @@
+name: Build Prism (macOS & Windows)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+    tags:
+      - "v*"
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    outputs:
+      project_dir: ${{ steps.locate.outputs.project_dir }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Locate project directory
+        id: locate
+        run: |
+          if [ -f "src-tauri/tauri.conf.json" ]; then
+            PROJ_DIR="."
+          else
+            CONF=$(find . -maxdepth 5 -path "*/src-tauri/tauri.conf.json" | head -n 1)
+            if [ -z "$CONF" ]; then
+              echo "tauri.conf.json not found"
+              exit 1
+            fi
+            PROJ_DIR=$(dirname "$(dirname "$CONF")")
+            PROJ_DIR=${PROJ_DIR#./}
+          fi
+          test -f "$PROJ_DIR/dist/index.html"
+          echo "project_dir=$PROJ_DIR" >> "$GITHUB_OUTPUT"
+      - name: Verify CHECKSUMS.sha256 integrity
+        run: |
+          cd "${{ steps.locate.outputs.project_dir }}"
+          sha256sum -c CHECKSUMS.sha256
+      - name: Validate frontend JS syntax and run Node regression suite
+        run: |
+          cd "${{ steps.locate.outputs.project_dir }}"
+          for f in dist/scripts/*.js; do
+            node --check "$f"
+          done
+          node dev/tests/plugins-router.cjs
+          node dev/tests/ui.cjs
+          node dev/tests/portrait.cjs
+          node dev/tests/prism-v7.cjs
+          node dev/tests/safety-stability-acceptance.cjs
+          node dev/tests/stability-regression-9317.cjs
+      - name: Run Rust unit tests (--locked)
+        run: |
+          cd "${{ steps.locate.outputs.project_dir }}/src-tauri"
+          cargo test --locked
+
+  build:
+    needs: verify
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macos-latest
+            args: "--target aarch64-apple-darwin --bundles app,dmg -- --locked"
+            label: macos-arm64
+          - platform: macos-latest
+            args: "--target x86_64-apple-darwin --bundles app,dmg -- --locked"
+            label: macos-x64
+          - platform: windows-latest
+            args: "--bundles nsis,msi -- --locked"
+            label: windows-x64
+
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "${{ needs.verify.outputs.project_dir == '.' && 'src-tauri' || format('{0}/src-tauri', needs.verify.outputs.project_dir) }} -> target"
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: ${{ needs.verify.outputs.project_dir }}
+          args: ${{ matrix.args }}
+          tagName: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || '' }}
+          releaseName: "Prism ${{ github.ref_name }}"
+          releaseBody: "Нативные установщики Prism для macOS (Apple Silicon + Intel .dmg) и Windows (.exe / .msi)."
+          releaseDraft: false
+          prerelease: false
+          includeUpdaterJson: false
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prism-${{ matrix.label }}
+          path: |
+            ${{ needs.verify.outputs.project_dir }}/src-tauri/target/**/bundle/dmg/*.dmg
+            ${{ needs.verify.outputs.project_dir }}/src-tauri/target/**/bundle/nsis/*.exe
+            ${{ needs.verify.outputs.project_dir }}/src-tauri/target/**/bundle/msi/*.msi

@@ -1,0 +1,108 @@
+/* Prism ID & Cloud Sync v8.0.9 — Static CSS (100% Tauri v2 CSP compliant) */
+@keyframes paFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes paPopIn { from { opacity: 0; transform: translateY(14px) scale(0.975); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.pa-backdrop {
+  position: fixed !important; inset: 0 !important; z-index: 99995 !important;
+  background: radial-gradient(circle at 50% 20%, rgba(120,119,198,0.16), rgba(0,0,0,0.86) 68%) !important;
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  display: flex !important; align-items: center !important; justify-content: center !important; padding: 20px !important;
+  animation: paFadeIn 220ms cubic-bezier(0.22,1,0.36,1) both;
+}
+.pa-card {
+  position: relative; width: 100%; max-width: 420px;
+  background: linear-gradient(180deg, #131318 0%, #0b0b0e 100%);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 22px; padding: 28px 26px 24px; color: #f4f4f6;
+  box-shadow: 0 32px 90px rgba(0,0,0,0.78), inset 0 1px 0 rgba(255,255,255,0.1);
+  animation: paPopIn 280ms cubic-bezier(0.22,1,0.36,1) both;
+  overflow: hidden;
+}
+.pa-card::before {
+  content: ""; position: absolute; top: -60px; left: 50%; transform: translateX(-50%);
+  width: 240px; height: 110px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,0.12), transparent 70%);
+  pointer-events: none;
+}
+.pa-close {
+  position: absolute; top: 16px; right: 16px; width: 30px; height: 30px;
+  border-radius: 999px; border: 1px solid rgba(255,255,255,0.08);
+  background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.62);
+  font-size: 18px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+.pa-close:hover { background: rgba(255,255,255,0.12); color: #fff; }
+.pa-brand { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 20px; }
+.pa-logo {
+  width: 48px; height: 48px; border-radius: 15px;
+  background: linear-gradient(145deg, #1f1f26, #0d0d11);
+  border: 1px solid rgba(255,255,255,0.14);
+  box-shadow: 0 10px 28px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.15);
+  display: flex; align-items: center; justify-content: center; margin-bottom: 12px;
+}
+.pa-title { font-size: 20px; font-weight: 650; letter-spacing: -0.02em; color: #fff; }
+.pa-sub { font-size: 12.5px; color: rgba(255,255,255,0.56); margin-top: 4px; line-height: 1.4; max-width: 310px; }
+.pa-seg {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+  padding: 4px; border-radius: 12px; background: rgba(255,255,255,0.045);
+  border: 1px solid rgba(255,255,255,0.07); margin-bottom: 16px;
+}
+.pa-seg-btn {
+  padding: 8px 10px; border-radius: 9px; border: 0; background: transparent;
+  color: rgba(255,255,255,0.6); font-size: 13px; font-weight: 560; cursor: pointer;
+}
+.pa-seg-btn.active { background: rgba(255,255,255,0.12); color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+.pa-google-btn {
+  width: 100%; padding: 11px 14px; border-radius: 12px;
+  background: #ffffff; color: #09090b; font-size: 13.5px; font-weight: 600;
+  border: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;
+}
+.pa-google-btn:hover { opacity: 0.94; }
+.pa-div {
+  display: flex; align-items: center; gap: 10px; margin: 14px 0;
+  color: rgba(255,255,255,0.36); font-size: 11.5px;
+}
+.pa-div::before, .pa-div::after { content: ""; flex: 1; height: 1px; background: rgba(255,255,255,0.09); }
+.pa-field { position: relative; margin-bottom: 10px; }
+.pa-inp {
+  width: 100%; box-sizing: border-box; padding: 11px 13px; border-radius: 12px;
+  background: #17171d; border: 1px solid rgba(255,255,255,0.11);
+  color: #fff; font-size: 13.5px; outline: none;
+}
+.pa-inp:focus { border-color: rgba(255,255,255,0.34); box-shadow: 0 0 0 3px rgba(255,255,255,0.06); }
+.pa-eye {
+  position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+  background: none; border: 0; color: rgba(255,255,255,0.45); cursor: pointer; padding: 4px;
+}
+.pa-submit {
+  width: 100%; padding: 11.5px 14px; border-radius: 12px; margin-top: 4px;
+  background: linear-gradient(180deg, #2b2b34 0%, #1d1d24 100%);
+  border: 1px solid rgba(255,255,255,0.16); color: #fff;
+  font-size: 13.5px; font-weight: 600; cursor: pointer;
+}
+.pa-submit:hover { background: linear-gradient(180deg, #343440 0%, #24242d 100%); border-color: rgba(255,255,255,0.28); }
+.pa-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 15px; }
+.pa-chip {
+  font-size: 11px; color: rgba(255,255,255,0.62); padding: 4px 9px; border-radius: 999px;
+  background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.07);
+}
+.pa-err { color: #f87171; font-size: 12px; margin: 4px 0 8px; }
+.pa-dash-user {
+  display: flex; align-items: center; gap: 13px; padding: 14px; border-radius: 14px;
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); margin-bottom: 14px;
+}
+.pa-avatar {
+  width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0;
+  background: linear-gradient(135deg, #2e2e38, #17171d); border: 1px solid rgba(255,255,255,0.16);
+  display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; color: #fff;
+}
+.pa-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+.pa-stat { padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.07); }
+.pa-stat-v { font-size: 16px; font-weight: 650; color: #fff; }
+.pa-stat-l { font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+.pa-sb-pill {
+  width: calc(100% - 16px); margin: 0 8px 6px; padding: 8px 11px; border-radius: 11px;
+  background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+  color: #f4f4f6; font-size: 12.5px; font-weight: 540; cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+.pa-sb-pill:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2); }

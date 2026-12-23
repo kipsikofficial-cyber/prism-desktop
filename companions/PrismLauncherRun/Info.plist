@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleName</key>
+  <string>PrismLauncherRun</string>
+  <key>CFBundleDisplayName</key>
+  <string>PrismLauncherRun</string>
+  <key>CFBundleIdentifier</key>
+  <string>local.prismblack.launcherrun</string>
+  <key>CFBundleVersion</key>
+  <string>1.0.0</string>
+  <key>CFBundleShortVersionString</key>
+  <string>1.0.0</string>
+  <key>CFBundleExecutable</key>
+  <string>PrismLauncherRun</string>
+  <key>CFBundlePackageType</key>
+  <string>APPL</string>
+  <key>CFBundleIconFile</key>
+  <string>AppIcon</string>
+  <key>LSUIElement</key>
+  <true/>
+  <key>NSAppTransportSecurity</key>
+  <dict>
+    <key>NSAllowsArbitraryLoads</key>
+    <true/>
+  </dict>
+  <key>NSBluetoothAlwaysUsageDescription</key>
+  <string>PrismLauncherRun управляет Bluetooth на Mac по команде с телефона.</string>
+  <key>NSAppleEventsUsageDescription</key>
+  <string>PrismLauncherRun управляет приложениями и громкостью Mac по команде с телефона.</string>
+  <key>NSScreenCaptureUsageDescription</key>
+  <string>PrismLauncherRun делает скриншоты экрана Mac по запросу с телефона.</string>
+</dict>
+</plist>

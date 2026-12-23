@@ -1,0 +1,183 @@
+/* ============================================================================
+ * Prism Black RU v6.0.0 — Global OLED Obsidian & Glass Design Elevation
+ * Harmonizes Minimalist OLED and Terminal themes across every view.
+ * ============================================================================ */
+
+:root {
+  --v6-border: rgba(255, 255, 255, 0.085);
+  --v6-border-hi: rgba(255, 255, 255, 0.16);
+  --v6-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --v6-glass: rgba(13, 15, 22, 0.78);
+  --v6-glass-strong: rgba(10, 12, 18, 0.92);
+  --v6-elev-shadow: 0 18px 48px rgba(0, 0, 0, 0.52), 0 2px 10px rgba(0, 0, 0, 0.32);
+}
+
+/* Crisp antialiased typography & smooth scrollbars */
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Elevated Sidebar & Navigation Rail */
+.sidebar,
+aside.sidebar {
+  background: linear-gradient(180deg, rgba(11, 13, 19, 0.96) 0%, rgba(7, 8, 12, 0.98) 100%) !important;
+  border-right: 1px solid var(--v6-border) !important;
+}
+
+.nav-item,
+.sb-item,
+.chat-item,
+.conv-item {
+  border-radius: 11px !important;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease !important;
+}
+
+.nav-item:hover,
+.sb-item:hover,
+.chat-item:hover,
+.conv-item:hover {
+  background: rgba(255, 255, 255, 0.055) !important;
+  transform: translateX(2px);
+}
+
+.nav-item.active,
+.sb-item.active,
+.chat-item.active,
+.conv-item.active {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent, #8b5cf6) 18%, rgba(255, 255, 255, 0.04)), rgba(255, 255, 255, 0.03)) !important;
+  box-shadow: var(--v6-highlight), inset 2.5px 0 0 var(--accent, #8b5cf6) !important;
+}
+
+/* Topbar Glass Polish */
+.topbar,
+header.topbar {
+  background: linear-gradient(180deg, rgba(9, 10, 15, 0.88), rgba(9, 10, 15, 0.68)) !important;
+  backdrop-filter: blur(16px) saturate(135%);
+  -webkit-backdrop-filter: blur(16px) saturate(135%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+}
+
+.mode-pills,
+.seg-group {
+  background: rgba(255, 255, 255, 0.035) !important;
+  border: 1px solid var(--v6-border) !important;
+  box-shadow: var(--v6-highlight);
+  border-radius: 999px !important;
+  padding: 3px !important;
+}
+
+/* Composer Obsidian Glass & Focus Halo */
+.composer-frame,
+#composerFrame {
+  background: linear-gradient(180deg, rgba(16, 18, 26, 0.92), rgba(11, 13, 19, 0.96)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  box-shadow: var(--v6-highlight), 0 16px 42px rgba(0, 0, 0, 0.55) !important;
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border-radius: 20px !important;
+  transition: border-color 0.22s ease, box-shadow 0.25s ease, transform 0.2s ease !important;
+}
+
+.composer-frame:focus-within,
+#composerFrame:focus-within {
+  border-color: color-mix(in srgb, var(--accent, #8b5cf6) 62%, rgba(255, 255, 255, 0.24)) !important;
+  box-shadow:
+    var(--v6-highlight),
+    0 0 0 1px color-mix(in srgb, var(--accent, #8b5cf6) 28%, transparent),
+    0 18px 48px rgba(0, 0, 0, 0.62),
+    0 0 36px color-mix(in srgb, var(--accent, #8b5cf6) 16%, transparent) !important;
+}
+
+/* Home Analytics Card & Dashboard Surfaces */
+.home-card,
+.hm-card,
+.stat-card,
+.metric-card,
+.settings-card,
+.set-card,
+.set-group {
+  background: linear-gradient(180deg, rgba(16, 18, 27, 0.88), rgba(11, 12, 18, 0.94)) !important;
+  border: 1px solid var(--v6-border) !important;
+  box-shadow: var(--v6-highlight), 0 14px 36px rgba(0, 0, 0, 0.42) !important;
+  border-radius: 18px !important;
+}
+
+/* Chat Messages & Code Blocks */
+.msg-bubble,
+.chat-bubble {
+  line-height: 1.62;
+  letter-spacing: -0.004em;
+}
+
+.msg.user .msg-bubble,
+.msg-row.user .msg-bubble {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent, #8b5cf6) 20%, #151824), rgba(20, 22, 33, 0.94)) !important;
+  border: 1px solid color-mix(in srgb, var(--accent, #8b5cf6) 32%, rgba(255, 255, 255, 0.08)) !important;
+  box-shadow: var(--v6-highlight), 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
+.msg pre,
+.code-block,
+pre.hljs {
+  background: #090b10 !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-radius: 13px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+/* Floating Modals, Popovers & Settings Dialog */
+.modal-card,
+.settings-dialog,
+.pop-menu,
+.popover,
+.effort-pop,
+.model-pop {
+  background: var(--v6-glass-strong) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: var(--v6-highlight), var(--v6-elev-shadow) !important;
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+}
+
+/* Dot Companion Visual Elevation */
+.dot-shell,
+.dot-panel,
+#dotView {
+  background: radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--accent, #8b5cf6) 10%, transparent), transparent 52%), #07080d;
+}
+
+.dot-bubble.assistant,
+.dot-msg.assistant .dot-bubble {
+  background: linear-gradient(180deg, rgba(19, 22, 32, 0.94), rgba(14, 16, 24, 0.96)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.085) !important;
+  box-shadow: var(--v6-highlight), 0 8px 24px rgba(0, 0, 0, 0.32);
+}
+
+/* Primary Buttons Micro-Polish */
+.btn-primary,
+.send-btn:not(:disabled) {
+  box-shadow: var(--v6-highlight), 0 6px 20px color-mix(in srgb, var(--accent, #8b5cf6) 28%, transparent);
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.18s ease, box-shadow 0.2s ease !important;
+}
+
+.btn-primary:hover,
+.send-btn:not(:disabled):hover {
+  transform: translateY(-1px);
+  filter: brightness(1.07);
+}
+
+/* Terminal Theme Harmony — preserve crisp phosphor monospace geometry */
+[data-theme="terminal"] .sidebar,
+[data-theme="terminal"] .topbar,
+[data-theme="terminal"] .composer-frame,
+[data-theme="terminal"] #composerFrame,
+[data-theme="terminal"] .home-card,
+[data-theme="terminal"] .modal-card,
+[data-theme="terminal"] .settings-dialog {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+}
