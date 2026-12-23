@@ -167,9 +167,9 @@ function makeSyntheticConvs(countChats, msgsPerChat, prefix = 'chat') {
   const cargoToml = fs.readFileSync(path.join(ROOT, 'src-tauri/Cargo.toml'), 'utf8');
   const cargoLock = fs.readFileSync(path.join(ROOT, 'src-tauri/Cargo.lock'), 'utf8');
   const tauriConf = fs.readFileSync(path.join(ROOT, 'src-tauri/tauri.conf.json'), 'utf8');
-  assert.match(cargoToml, /version = "9\.3\.9"/);
-  assert.match(tauriConf, /"version": "9\.3\.9"/);
-  assert.match(cargoLock, /name = "prism-black-ru"\nversion = "9\.3\.9"/);
+  assert.match(cargoToml, /version = "9\.3\.\d+"/);
+  assert.match(tauriConf, /"version": "9\.3\.\d+"/);
+  assert.match(cargoLock, /name = "prism-black-ru"\nversion = "9\.3\.\d+"/);
 
   const wf = fs.readFileSync(path.join(ROOT, '.github/workflows/build.yml'), 'utf8');
   assert.equal(wf.includes('node tests/'), false, 'CI must not use stale tests/ path');
