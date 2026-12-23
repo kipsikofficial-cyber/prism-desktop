@@ -267,9 +267,9 @@ fn merge_bridge_sync_payload(
     let mut chat_map: std::collections::HashMap<String, Value> = std::collections::HashMap::new();
     for existing in &store.chats {
         if let Some(norm) = normalize_sync_chat(existing) {
-            if let Some(id) = norm.get("id").and_then(Value::as_str) {
-                if !del_set.contains(id) {
-                    chat_map.insert(id.to_string(), norm);
+            if let Some(id) = norm.get("id").and_then(Value::as_str).map(str::to_string) {
+                if !del_set.contains(&id) {
+                    chat_map.insert(id, norm);
                 }
             }
         }
@@ -277,14 +277,14 @@ fn merge_bridge_sync_payload(
     if let Some(inc) = incoming_chats {
         for raw in inc {
             if let Some(norm) = normalize_sync_chat(raw) {
-                if let Some(id) = norm.get("id").and_then(Value::as_str) {
-                    if del_set.contains(id) { continue; }
-                    let merged = if let Some(prev) = chat_map.get(id) {
+                if let Some(id) = norm.get("id").and_then(Value::as_str).map(str::to_string) {
+                    if del_set.contains(&id) { continue; }
+                    let merged = if let Some(prev) = chat_map.get(&id) {
                         merge_two_chats(prev, &norm)
                     } else {
                         norm
                     };
-                    chat_map.insert(id.to_string(), merged);
+                    chat_map.insert(id, merged);
                 }
             }
         }
@@ -1200,9 +1200,9 @@ fn handle_client(mut stream: TcpStream, requests: Arc<AtomicU64>, default_ws: Op
                 },
                 "media" => {
                     let cmd = match arg {
-                        "next" => "osascript -e 'tell application "Music" to if it is running then next track' -e 'tell application "Spotify" to if it is running then next track'",
-                        "prev" => "osascript -e 'tell application "Music" to if it is running then previous track' -e 'tell application "Spotify" to if it is running then previous track'",
-                        _ => "osascript -e 'tell application "Music" to if it is running then playpause' -e 'tell application "Spotify" to if it is running then playpause'",
+                        "next" => r#"osascript -e 'tell application "Music" to if it is running then next track' -e 'tell application "Spotify" to if it is running then next track'"#,
+                        "prev" => r#"osascript -e 'tell application "Music" to if it is running then previous track' -e 'tell application "Spotify" to if it is running then previous track'"#,
+                        _ => r#"osascript -e 'tell application "Music" to if it is running then playpause' -e 'tell application "Spotify" to if it is running then playpause'"#,
                     };
                     match run_sh(cmd) {
                         Ok((ok, out, err)) => json!({ "ok": ok, "stdout": out, "stderr": err, "message": format!("Медиа: {arg}") }),
@@ -1211,7 +1211,7 @@ fn handle_client(mut stream: TcpStream, requests: Arc<AtomicU64>, default_ws: Op
                 }
                 "brightness" => {
                     let key_code = if arg.eq_ignore_ascii_case("down") { "145" } else { "144" };
-                    let cmd = format!("osascript -e 'tell application "System Events" to key code {key_code}'");
+                    let cmd = format!(r#"osascript -e 'tell application "System Events" to key code {key_code}'"#);
                     match run_sh(&cmd) {
                         Ok((ok, out, err)) => json!({ "ok": ok, "stdout": out, "stderr": err, "message": format!("Яркость: {arg}") }),
                         Err(e) => json!({ "ok": false, "error": e }),
@@ -1241,7 +1241,7 @@ fn handle_client(mut stream: TcpStream, requests: Arc<AtomicU64>, default_ws: Op
                     Ok((ok, out, err)) => json!({ "ok": ok, "stdout": out, "stderr": err, "message": "ПК переведён в сон" }),
                     Err(e) => json!({ "ok": false, "error": e }),
                 },
-                "shutdown" => match run_sh("osascript -e 'tell application "System Events" to shut down'") {
+                "shutdown" => match run_sh(r#"osascript -e 'tell application "System Events" to shut down'"#) {
                     Ok((ok, out, err)) => json!({ "ok": ok, "stdout": out, "stderr": err, "message": "Выключение ПК запрошено" }),
                     Err(e) => json!({ "ok": false, "error": e }),
                 },
