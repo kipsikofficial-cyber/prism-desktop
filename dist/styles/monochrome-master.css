@@ -1,0 +1,573 @@
+/* ==========================================================================
+   PRISM BLACK RU 7.7.10 — PARALLAX MONOCHROME MASTER SYSTEM
+   Scoped cleanly to Dark/Light themes · Zero nested borders · Zero clipped tooltips
+   ========================================================================== */
+
+html[data-resolved-theme="dark"] {
+  --accent: #ffffff !important;
+  --accent-rgb: 255, 255, 255 !important;
+  --accent-soft: rgba(255, 255, 255, 0.1) !important;
+  --accent-border: rgba(255, 255, 255, 0.28) !important;
+  --bg-app: #000000;
+  --bg-sidebar: #050505 !important;
+  --bg-card: #0b0b0b;
+  --border: rgba(255, 255, 255, 0.09);
+  --text-primary: #f5f5f7;
+  --text-secondary: rgba(255, 255, 255, 0.68);
+  --text-muted: rgba(255, 255, 255, 0.44);
+}
+
+html[data-resolved-theme="light"] {
+  --accent: #09090b !important;
+  --accent-rgb: 9, 9, 11 !important;
+  --accent-soft: rgba(9, 9, 11, 0.08) !important;
+  --accent-border: rgba(9, 9, 11, 0.22) !important;
+}
+
+/* ===== 1. CLEAN DARK OBSIDIAN CHROME (ZERO RAINBOW SLOP, ZERO DOUBLE BORDERS) ===== */
+html[data-resolved-theme="dark"] .horizon-glow,
+html[data-resolved-theme="dark"] #horizonGlow,
+html[data-resolved-theme="dark"] .wg-horizon {
+  background: radial-gradient(60% 50% at 50% 100%, rgba(255, 255, 255, 0.055) 0%, transparent 72%) !important;
+  filter: none !important;
+  opacity: 0.7 !important;
+}
+
+/* Single crisp composer frame — NO double nested border on .composer-inner! */
+html[data-resolved-theme="dark"] .composer-frame {
+  background: #090909 !important;
+  border: 1px solid rgba(255, 255, 255, 0.13) !important;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.72) !important;
+  transition: border-color 180ms ease, box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+html[data-resolved-theme="dark"] .composer-frame::before,
+html[data-resolved-theme="dark"] .composer-frame::after,
+html[data-resolved-theme="dark"] .composer-inner::before,
+html[data-resolved-theme="dark"] .composer-inner::after {
+  background: none !important;
+  opacity: 0 !important;
+}
+html[data-resolved-theme="dark"] .composer-frame:focus-within {
+  border-color: rgba(255, 255, 255, 0.34) !important;
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.08) !important;
+}
+html[data-resolved-theme="dark"] .composer-inner {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Pure pitch-black left sidebar & macOS titlebar (removes bluish-slate tint) */
+html[data-resolved-theme="dark"] #sidebar,
+html[data-resolved-theme="dark"] aside.sidebar,
+html[data-resolved-theme="dark"] .sidebar,
+html[data-resolved-theme="dark"] .mac-titlebar {
+  background: #050505 !important;
+  background-color: #050505 !important;
+  backdrop-filter: none !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* Composer controls: Effort & Reasoning (#effortQuickBtn, #reasonToggleBtn) keep their vibrant colors & animations */
+html[data-resolved-theme="dark"] #toggleStatsBtn,
+html[data-resolved-theme="dark"] .dual-active-chip,
+html[data-resolved-theme="dark"] .ctx-pill,
+html[data-resolved-theme="dark"] .model-trigger {
+  background: #111111 !important;
+  border: 1px solid rgba(255, 255, 255, 0.13) !important;
+  color: #e4e4e7 !important;
+  box-shadow: none !important;
+}
+html[data-resolved-theme="dark"] #toggleStatsBtn:hover,
+html[data-resolved-theme="dark"] .ctx-pill:hover,
+html[data-resolved-theme="dark"] .model-trigger:hover {
+  background: #1a1a1a !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+  color: #ffffff !important;
+}
+html[data-resolved-theme="dark"] #toggleStatsBtn.active {
+  background: #ffffff !important;
+  border-color: #ffffff !important;
+  color: #050505 !important;
+}
+
+/* Send button: muted when empty, crisp pure white ONLY when ready or streaming */
+html[data-resolved-theme="dark"] #sendBtn.send-btn {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: rgba(255, 255, 255, 0.45) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+html[data-resolved-theme="dark"] #sendBtn.send-btn.ready,
+html[data-resolved-theme="dark"] #sendBtn.send-btn.streaming {
+  background: #ffffff !important;
+  color: #050505 !important;
+  border-color: #ffffff !important;
+}
+html[data-resolved-theme="dark"] #sendBtn.send-btn.ready:hover,
+html[data-resolved-theme="dark"] #sendBtn.send-btn.streaming:hover {
+  background: #e4e4e7 !important;
+}
+
+/* Composer plugin pills */
+html[data-resolved-theme="dark"] .pp-cpill {
+  background: #121212 !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #e4e4e7 !important;
+  box-shadow: none !important;
+}
+html[data-resolved-theme="dark"] .pp-cpill .pp-cdot {
+  background: #ffffff !important;
+  box-shadow: none !important;
+}
+html[data-resolved-theme="dark"] .pp-cpill.is-triggered {
+  background: #ffffff !important;
+  border-color: #ffffff !important;
+  color: #050505 !important;
+  box-shadow: none !important;
+}
+html[data-resolved-theme="dark"] .pp-cpill.is-triggered .pp-cdot {
+  background: #050505 !important;
+  box-shadow: none !important;
+}
+
+/* Sidebar dots, switches, progress bars & primary buttons */
+html[data-resolved-theme="dark"] .sidebar .conv-dot,
+html[data-resolved-theme="dark"] .sidebar .proj-dot,
+html[data-resolved-theme="dark"] .space-act-dot,
+html[data-resolved-theme="dark"] .tb-prov-dot,
+html[data-resolved-theme="dark"] .tb-proxy-dot,
+html[data-resolved-theme="dark"] .tb-more-dot,
+html[data-resolved-theme="dark"] .hud-dot,
+html[data-resolved-theme="dark"] .prompter-dot,
+html[data-resolved-theme="dark"] .g-dot-on {
+  background: #ffffff !important;
+  box-shadow: none !important;
+}
+html[data-resolved-theme="dark"] .badge-count,
+html[data-resolved-theme="dark"] .cp-side-count {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #e4e4e7 !important;
+}
+html[data-resolved-theme="dark"] .switch[aria-checked="true"] {
+  background: #ffffff !important;
+  border-color: #ffffff !important;
+  box-shadow: none !important;
+}
+html[data-resolved-theme="dark"] .switch[aria-checked="true"]::after {
+  background: #050505 !important;
+}
+html[data-resolved-theme="dark"] .progress-fill {
+  background: #ffffff !important;
+  box-shadow: none !important;
+}
+html[data-resolved-theme="dark"] .primary-btn,
+html[data-resolved-theme="dark"] .prism-setup-primary {
+  background: #ffffff !important;
+  color: #050505 !important;
+  border: 1px solid #ffffff !important;
+  box-shadow: none !important;
+  font-weight: 600 !important;
+}
+html[data-resolved-theme="dark"] .primary-btn:hover,
+html[data-resolved-theme="dark"] .prism-setup-primary:hover {
+  background: #e4e4e7 !important;
+}
+html[data-resolved-theme="dark"] .status-badge.ready,
+html[data-resolved-theme="dark"] .sv4-tag,
+html[data-resolved-theme="dark"] .sv4-code-pill.ok {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+}
+html[data-resolved-theme="dark"] .sv4-info-banner,
+html[data-resolved-theme="dark"] .sv4-info-banner.ok,
+html[data-resolved-theme="dark"] .sv4-info-banner.warn {
+  background: #0e0e0e !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #e4e4e7 !important;
+}
+
+/* Segmented controls & active Settings tab (fix inner SVG circle fill!) */
+html[data-resolved-theme="dark"] .seg-group,
+html[data-resolved-theme="dark"] .space-switch,
+html[data-resolved-theme="dark"] .work-sub-switch {
+  background: #0b0b0b !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+}
+html[data-resolved-theme="dark"] .seg-btn.active,
+html[data-resolved-theme="dark"] .space-btn.active,
+html[data-resolved-theme="dark"] .wsub-btn.active,
+html[data-resolved-theme="dark"] .stab-btn.active {
+  background: #ffffff !important;
+  color: #050505 !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+  --sv4-ico-fill: #ffffff;
+}
+html[data-resolved-theme="dark"] .stab-btn.active .sv4-nav-ico svg,
+html[data-resolved-theme="dark"] .space-btn.active svg,
+html[data-resolved-theme="dark"] .wsub-btn.active svg {
+  color: #050505 !important;
+  stroke: #050505 !important;
+}
+
+/* ===== 2. REALISTIC STUDIO MASCOTS & LIVELY THINKING DOTS ===== */
+@keyframes prxMascotBreathe {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50%      { transform: translateY(-1.6px) scaleY(1.022); }
+}
+@keyframes prxCatTailSway {
+  0%, 100% { transform: rotate(0deg); }
+  50%      { transform: rotate(7deg); }
+}
+#mascotsStage .mascot-wrap {
+  filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.55));
+  transform-origin: bottom center;
+  animation: prxMascotBreathe 3.4s ease-in-out infinite;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), filter 180ms ease;
+}
+#mascotsStage #mascotCat { animation-delay: 0.7s; }
+#mascotsStage .mascot-wrap:hover {
+  transform: translateY(-3px) scale(1.06);
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.65));
+}
+#mascotsStage .cat-tail-anim {
+  transform-box: fill-box;
+  transform-origin: 18% 82%;
+  animation: prxCatTailSway 2.8s ease-in-out infinite;
+}
+
+/* Keep .gthink-dots container transparent so animated thinking dots never turn into a white block */
+html[data-effort] .gthink-wrap.is-live .gthink-dots {
+  background: transparent !important;
+}
+
+/* ===== 3. ZERO-SCROLL HOME SCREEN ("БЕЗ МОТКИ", NO TOOLTIP CLIPPING) ===== */
+#view-home.home-view {
+  overflow-y: auto;
+  justify-content: center !important;
+  gap: 10px !important;
+  padding-top: 8px !important;
+  padding-bottom: 8px !important;
+}
+
+#view-home .greeting-row {
+  margin-bottom: 2px !important;
+}
+#view-home .greeting-title {
+  font-size: clamp(20px, 2.2vw, 25px) !important;
+  letter-spacing: -0.025em !important;
+}
+
+html[data-resolved-theme="dark"] #telemetryCard.telemetry-card {
+  background: #090909 !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: none !important;
+}
+#telemetryCard.telemetry-card {
+  border-radius: 14px !important;
+  padding: 12px 14px !important;
+  overflow: visible !important;
+}
+#telemetryCard .card-toolbar {
+  margin-bottom: 10px !important;
+}
+
+#telemetryCard .metrics-grid {
+  display: grid !important;
+  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  gap: 7px !important;
+  margin-bottom: 10px !important;
+}
+@media (max-width: 960px) {
+  #telemetryCard .metrics-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+html[data-resolved-theme="dark"] #telemetryCard .metric-tile {
+  background: #101010 !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+html[data-resolved-theme="dark"] #telemetryCard .metric-tile:hover {
+  border-color: rgba(255, 255, 255, 0.24) !important;
+  background: #151515 !important;
+  box-shadow: none !important;
+}
+#telemetryCard .metric-tile {
+  padding: 8px 10px !important;
+  border-radius: 10px !important;
+  min-height: 0 !important;
+}
+#telemetryCard .metric-label { font-size: 10px !important; }
+#telemetryCard .metric-value { font-size: 16px !important; line-height: 1.2 !important; margin-top: 2px !important; }
+#telemetryCard .metric-value.small-val {
+  font-size: 12.5px !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#telemetryCard .metric-sub {
+  font-size: 9.5px !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#telemetryCard .ov-spark-card {
+  margin: 0 0 8px !important;
+  padding: 10px 12px 8px !important;
+  border-radius: 10px !important;
+}
+#telemetryCard .ov-spark-svg {
+  height: 110px !important;
+}
+#telemetryCard #heatmapGrid.heatmap-grid {
+  margin-top: 6px !important;
+  display: grid !important;
+  grid-template-columns: repeat(30, minmax(0, 1fr)) !important;
+  gap: 3px !important;
+  max-height: 22px !important;
+  overflow: visible !important;
+}
+#telemetryCard #heatmapGrid .heat-cell {
+  height: 12px !important;
+  border-radius: 3px !important;
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), border-color 140ms ease;
+}
+#telemetryCard #heatmapGrid .heat-cell:hover {
+  transform: scale(1.25);
+  z-index: 2;
+}
+#telemetryCard #heatmapGrid .heat-cell.is-today {
+  outline: 1px solid rgba(255, 255, 255, 0.65);
+  outline-offset: 1px;
+}
+
+/* Sleek monochrome phone-call aesthetic for Dot */
+html[data-resolved-theme="dark"] .dot-call-log .dot-cl-row.is-user .dot-cl-bub,
+html[data-resolved-theme="dark"] .dot-call-type .dot-send-btn.is-ready {
+  background: #ffffff !important;
+  color: #050505 !important;
+}
+html[data-resolved-theme="dark"] .dot-call-log .dot-cl-row.is-dot .dot-cl-bub {
+  background: #121212 !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #f4f4f5 !important;
+}
+
+/* ===== 3.5 SYSTEM PANEL, SETTINGS MODAL & TOP BAR POLISH (v7.7.10) ===== */
+html[data-resolved-theme="dark"] .mac-titlebar {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+}
+html[data-resolved-theme="dark"] .tb-right {
+  gap: 3px !important;
+}
+html[data-resolved-theme="dark"] .tb-icon-btn,
+html[data-resolved-theme="dark"] #toggleSidebarBtn {
+  border-radius: 8px !important;
+  color: rgba(255, 255, 255, 0.66) !important;
+  border: 1px solid transparent !important;
+}
+html[data-resolved-theme="dark"] .tb-icon-btn:hover,
+html[data-resolved-theme="dark"] #toggleSidebarBtn:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #ffffff !important;
+}
+html[data-resolved-theme="dark"] .sidebar .nav-btn,
+html[data-resolved-theme="dark"] .sidebar .conv-item {
+  border-radius: 9px !important;
+  border: 1px solid transparent !important;
+}
+html[data-resolved-theme="dark"] .sidebar .nav-btn:hover,
+html[data-resolved-theme="dark"] .sidebar .conv-item:hover {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+html[data-resolved-theme="dark"] .sidebar .nav-btn.active,
+html[data-resolved-theme="dark"] .sidebar .conv-item.active {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  color: #ffffff !important;
+}
+
+/* Settings & System diagnostics obsidian cards */
+html[data-resolved-theme="dark"] #settingsModal .modal-card,
+html[data-resolved-theme="dark"] #settingsModal .sv4-shell {
+  background: #070707 !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.88) !important;
+}
+html[data-resolved-theme="dark"] #settingsModal .sv4-side,
+html[data-resolved-theme="dark"] #settingsModal .sv4-head {
+  background: #050505 !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+html[data-resolved-theme="dark"] #settingsModal .set-row {
+  background: #0c0c0c !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 12px !important;
+  padding: 13px 15px !important;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+html[data-resolved-theme="dark"] #settingsModal .set-row:hover {
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  background: #101010 !important;
+}
+html[data-resolved-theme="dark"] .sys-metrics-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+html[data-resolved-theme="dark"] .sys-metric-card {
+  background: #060606 !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-radius: 10px !important;
+  padding: 10px 12px !important;
+  transition: border-color 150ms ease, transform 150ms ease;
+}
+html[data-resolved-theme="dark"] .sys-metric-card:hover {
+  border-color: rgba(255, 255, 255, 0.22) !important;
+  transform: translateY(-1px);
+}
+html[data-resolved-theme="dark"] .sys-metric-k {
+  color: rgba(255, 255, 255, 0.45) !important;
+  font-size: 10.5px !important;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+html[data-resolved-theme="dark"] .sys-metric-v {
+  color: #ffffff !important;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600 !important;
+}
+html[data-resolved-theme="dark"] .upg-pill,
+html[data-resolved-theme="dark"] #settingsModal .tiny-btn,
+html[data-resolved-theme="dark"] #settingsModal .secondary-btn {
+  background: #141414 !important;
+  border: 1px solid rgba(255, 255, 255, 0.13) !important;
+  color: #f4f4f5 !important;
+  box-shadow: none !important;
+}
+html[data-resolved-theme="dark"] #settingsModal .tiny-btn:hover,
+html[data-resolved-theme="dark"] #settingsModal .secondary-btn:hover {
+  background: #1e1e1e !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+  color: #ffffff !important;
+}
+html[data-resolved-theme="dark"] #upgZipBtn.acc-signin-btn {
+  background: #ffffff !important;
+  color: #050505 !important;
+  border: 1px solid #ffffff !important;
+  box-shadow: none !important;
+  font-weight: 600 !important;
+}
+html[data-resolved-theme="dark"] #upgZipBtn.acc-signin-btn:hover {
+  background: #e4e4e7 !important;
+}
+
+/* ===== 4. CLEAN HARDWARE SHEEN ON PRIMARY CTAs ===== */
+@keyframes prxSheenGlide {
+  0%   { transform: translateX(-120%) skewX(-18deg); }
+  100% { transform: translateX(220%) skewX(-18deg); }
+}
+.primary-btn,
+.v7-btn.primary,
+.pt-btn.primary,
+.pp-btn.primary {
+  position: relative;
+  overflow: hidden;
+}
+.primary-btn::after,
+.v7-btn.primary::after,
+.pt-btn.primary::after,
+.pp-btn.primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.14), transparent);
+  transform: translateX(-120%) skewX(-18deg);
+  pointer-events: none;
+}
+.primary-btn:hover::after,
+.v7-btn.primary:hover::after,
+.pt-btn.primary:hover::after,
+.pp-btn.primary:hover::after {
+  animation: prxSheenGlide 560ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #mascotsStage .mascot-wrap,
+  #mascotsStage .cat-tail-anim,
+  .primary-btn::after,
+  .v7-btn.primary::after,
+  .pt-btn.primary::after,
+  .pp-btn.primary::after {
+    animation: none !important;
+  }
+}
+
+
+
+
+/* V7.9.12 — CLEAR ACCOUNT HEALTH COLORS (GREEN READY / YELLOW WARN / RED ERROR) */
+.v7-card-item.v7-health-ok {
+  border-color: rgba(74, 222, 128, 0.34) !important;
+  background: rgba(74, 222, 128, 0.04) !important;
+}
+.v7-card-item.v7-health-warn {
+  border-color: rgba(251, 191, 36, 0.38) !important;
+  background: rgba(251, 191, 36, 0.045) !important;
+}
+.v7-card-item.v7-health-err {
+  border-color: rgba(248, 113, 113, 0.42) !important;
+  background: rgba(248, 113, 113, 0.05) !important;
+}
+.v7-hdot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.v7-hdot.v7-health-ok { background: #4ade80 !important; box-shadow: 0 0 8px rgba(74, 222, 128, 0.65) !important; }
+.v7-hdot.v7-health-warn { background: #fbbf24 !important; box-shadow: 0 0 8px rgba(251, 191, 36, 0.65) !important; }
+.v7-hdot.v7-health-err { background: #f87171 !important; box-shadow: 0 0 8px rgba(248, 113, 113, 0.65) !important; }
+.v7-hbadge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.v7-hbadge.v7-health-ok { background: rgba(74, 222, 128, 0.16) !important; color: #4ade80 !important; }
+.v7-hbadge.v7-health-warn { background: rgba(251, 191, 36, 0.16) !important; color: #fbbf24 !important; }
+.v7-hbadge.v7-health-err { background: rgba(248, 113, 113, 0.16) !important; color: #f87171 !important; }
+.v7-btn-ok {
+  background: rgba(74, 222, 128, 0.14) !important;
+  border-color: rgba(74, 222, 128, 0.35) !important;
+  color: #4ade80 !important;
+}
+.v7-qbar {
+  width: 100%;
+  max-width: 220px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  margin-top: 6px;
+  overflow: hidden;
+}
+.v7-qfill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 260ms ease;
+}
+
+
+/* V7.9.14 — Hide noisy model handoff ping-pong badges */
+.handoff-badge,
+.fb-downgrade-banner {
+  display: none !important;
+}
+
+

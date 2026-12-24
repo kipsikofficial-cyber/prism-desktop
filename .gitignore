@@ -1,0 +1,10 @@
+# Dependencies & build outputs
+node_modules/
+src-tauri/target/
+dist-temp/
+*.log
+*.bak
+.env
+.env.local
+.DS_Store
+Thumbs.db

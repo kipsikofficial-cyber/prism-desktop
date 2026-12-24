@@ -1,0 +1,94 @@
+/* Virtual Cloud Projects UI (ChatGPT-style, no local folder) */
+.cp-side-count { font-size: 11px; color: rgba(255,255,255,.45); font-variant-numeric: tabular-nums; }
+.cp-active-banner[hidden] { display: none !important; }
+.cp-active-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 7px 12px; margin: 0 0 8px;
+  border-radius: 12px;
+  background: rgba(56,189,248,.09);
+  border: 1px solid rgba(56,189,248,.24);
+  font-size: 12.5px; color: #e2e8f0;
+}
+.cp-ab-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.cp-ab-dot { width: 9px; height: 9px; border-radius: 999px; background: #38bdf8; flex-shrink: 0; box-shadow: 0 0 8px currentColor; }
+.cp-ab-name { font-weight: 600; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cp-ab-meta { font-size: 11.5px; color: rgba(255,255,255,.55); white-space: nowrap; }
+.cp-ab-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.cp-ab-btn {
+  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14);
+  color: #f8fafc; border-radius: 8px; padding: 3px 9px; font-size: 11.5px; cursor: pointer;
+}
+.cp-ab-btn:hover { background: rgba(255,255,255,.14); }
+.cp-ab-x { background: transparent; border: none; color: rgba(255,255,255,.55); font-size: 16px; line-height: 1; cursor: pointer; padding: 2px 5px; }
+.cp-ab-x:hover { color: #fff; }
+
+.cp-modal-backdrop {
+  position: fixed; inset: 0; z-index: 9998;
+  background: rgba(0,0,0,.72); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+}
+.cp-modal-backdrop[hidden] { display: none !important; }
+.cp-modal-card {
+  width: min(760px, 95vw); max-height: 86vh;
+  background: #0d0f14; border: 1px solid rgba(255,255,255,.12);
+  border-radius: 18px; box-shadow: 0 28px 80px rgba(0,0,0,.65);
+  display: flex; flex-direction: column; overflow: hidden; color: #f1f5f9;
+}
+.cp-m-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 16px 20px; border-bottom: 1px solid rgba(255,255,255,.08);
+}
+.cp-m-title { font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 9px; }
+.cp-m-sub { font-size: 12px; color: rgba(255,255,255,.5); margin-top: 2px; }
+.cp-m-close { background: transparent; border: none; color: rgba(255,255,255,.6); font-size: 22px; cursor: pointer; padding: 2px 6px; border-radius: 8px; }
+.cp-m-close:hover { background: rgba(255,255,255,.08); color: #fff; }
+.cp-m-body { display: grid; grid-template-columns: 235px 1fr; min-height: 410px; max-height: calc(86vh - 70px); overflow: hidden; }
+.cp-m-list { border-right: 1px solid rgba(255,255,255,.08); padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+.cp-new-btn {
+  width: 100%; padding: 9px 11px; border-radius: 10px;
+  background: rgba(56,189,248,.14); border: 1px solid rgba(56,189,248,.32);
+  color: #e0f2fe; font-size: 12.5px; font-weight: 500; cursor: pointer; text-align: left;
+  display: flex; align-items: center; gap: 7px; margin-bottom: 6px;
+}
+.cp-new-btn:hover { background: rgba(56,189,248,.22); }
+.cp-proj-item {
+  width: 100%; padding: 9px 10px; border-radius: 10px;
+  background: transparent; border: 1px solid transparent;
+  color: #cbd5e1; font-size: 13px; cursor: pointer; text-align: left;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.cp-proj-item:hover { background: rgba(255,255,255,.05); }
+.cp-proj-item.selected { background: rgba(255,255,255,.09); border-color: rgba(255,255,255,.14); color: #fff; }
+.cp-proj-item-l { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.cp-proj-item-n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cp-proj-active-tag { font-size: 10px; padding: 2px 6px; border-radius: 999px; background: rgba(56,189,248,.2); color: #7dd3fc; flex-shrink: 0; }
+.cp-m-detail { padding: 16px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 13px; }
+.cp-field-lbl { font-size: 11.5px; color: rgba(255,255,255,.55); margin-bottom: 5px; display: block; }
+.cp-input, .cp-textarea {
+  width: 100%; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.12);
+  border-radius: 10px; color: #f8fafc; padding: 9px 11px; font-size: 13px; font-family: inherit;
+  box-sizing: border-box;
+}
+.cp-input:focus, .cp-textarea:focus { outline: none; border-color: rgba(56,189,248,.55); }
+.cp-colors { display: flex; gap: 8px; align-items: center; }
+.cp-color-dot { width: 22px; height: 22px; border-radius: 999px; border: 2px solid transparent; cursor: pointer; }
+.cp-color-dot.active { border-color: #fff; transform: scale(1.1); }
+.cp-files-box { border: 1px dashed rgba(255,255,255,.16); border-radius: 12px; padding: 10px 12px; background: rgba(255,255,255,.02); }
+.cp-files-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.cp-files-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.cp-file-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 9px; border-radius: 8px;
+  background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1);
+  font-size: 12px; color: #e2e8f0;
+}
+.cp-file-chip button { background: none; border: none; color: rgba(255,255,255,.5); cursor: pointer; font-size: 14px; padding: 0; }
+.cp-file-chip button:hover { color: #f87171; }
+.cp-m-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 8px; border-top: 1px solid rgba(255,255,255,.07); }
+.cp-btn { padding: 8px 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.06); color: #f8fafc; font-size: 12.5px; cursor: pointer; }
+.cp-btn:hover { background: rgba(255,255,255,.12); }
+.cp-btn.primary { background: #0ea5e9; border-color: #38bdf8; color: #fff; font-weight: 500; }
+.cp-btn.primary:hover { background: #0284c7; }
+.cp-btn.danger { background: rgba(239,68,68,.12); border-color: rgba(239,68,68,.3); color: #fca5a5; }
+.cp-empty { color: rgba(255,255,255,.45); font-size: 13px; text-align: center; padding: 50px 16px; }
+@media (max-width: 640px) { .cp-m-body { grid-template-columns: 1fr; } .cp-m-list { border-right: none; border-bottom: 1px solid rgba(255,255,255,.08); max-height: 150px; } }
