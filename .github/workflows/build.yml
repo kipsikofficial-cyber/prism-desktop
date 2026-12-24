@@ -59,6 +59,10 @@ jobs:
           node dev/tests/prism-v7.cjs
           node dev/tests/safety-stability-acceptance.cjs
           node dev/tests/stability-regression-9317.cjs
+      - name: Install Linux dependencies for Tauri
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev libgtk-3-dev libglib2.0-dev pkg-config
       - name: Run Rust unit tests (--locked)
         run: |
           cd "${{ steps.locate.outputs.project_dir }}/src-tauri"
