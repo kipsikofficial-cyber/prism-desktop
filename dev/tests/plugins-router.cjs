@@ -13,10 +13,10 @@ assert.equal(ctx.selectRelevantSkills(Array.from({length:8},(_,i)=>skill('x'+i,'
 assert(ctx.personalWebHint('найди свежие новости').includes('web_search'));
 assert.equal(ctx.personalWebHint('привет'),'');
 console.log('OK: relevant skills, explicit commands, disabled/MCP exclusion, budget, personal web intent');
-assert.equal(ctx.loadSkill(skills,'ui'),'test');
-assert.throws(()=>ctx.loadSkill(skills,'test'));
-assert.throws(()=>ctx.loadSkill(skills,'mcp'));
-assert.throws(()=>ctx.loadSkill(skills,'missing'));
+const uiSkill=ctx.loadSkill(skills,'ui');assert.equal(uiSkill.unavailable,false);assert.equal(uiSkill.canonicalId,'ui');assert.equal(uiSkill.content,'test');
+assert.equal(ctx.loadSkill(skills,'test').unavailable,true);
+assert.equal(ctx.loadSkill(skills,'mcp').unavailable,true);
+assert.equal(ctx.loadSkill(skills,'missing').unavailable,true);
 assert(ctx.skillDirectory(skills,[]).includes('skill_load'));
 assert(!ctx.skillDirectory(skills,['ui','budget']).length);
 console.log('OK: on-demand skill lookup, enabled checks, directory exclusion');
