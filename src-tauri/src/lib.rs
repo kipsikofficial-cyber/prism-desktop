@@ -299,6 +299,14 @@ struct AskModelPayload {
     image_base64: Option<String>,
     #[serde(default)]
     image_mime: Option<String>,
+    #[serde(default)]
+    workspace_path: Option<String>,
+}
+
+#[derive(Deserialize, Default)]
+struct SetWorkspacePayload {
+    #[serde(default)]
+    path: Option<String>,
 }
 
 #[derive(Deserialize, Default)]
@@ -877,7 +885,29 @@ async fn open_folder(_payload: Option<Value>, state: State<'_, AppState>) -> Res
     let Some(handle) = picked else {
         return Ok(json!({}));
     };
-    let folder = handle.path().to_path_buf();
+    let folder = oauth::strip_win_verbatim(handle.path().to_path_buf());
+    if let Ok(mut guard) = state.workspace.lock() {
+        *guard = Some(folder.clone());
+    }
+    tokio::task::spawn_blocking(move || actions::read_workspace_snapshot(&folder))
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn set_workspace(payload: SetWorkspacePayload, state: State<'_, AppState>) -> Result<Value, String> {
+    let raw = payload.path.as_deref().map(str::trim).unwrap_or("");
+    if raw.is_empty() {
+        if let Ok(mut guard) = state.workspace.lock() {
+            *guard = None;
+        }
+        return Ok(json!({ "ok": true, "path": Value::Null }));
+    }
+    let clean = oauth::strip_win_verbatim(PathBuf::from(raw));
+    if !clean.is_dir() {
+        return Err(format!("Папка не найдена: {}", clean.display()));
+    }
+    let folder = oauth::strip_win_verbatim(clean.canonicalize().unwrap_or(clean));
     if let Ok(mut guard) = state.workspace.lock() {
         *guard = Some(folder.clone());
     }
@@ -988,7 +1018,19 @@ fn parse_failover_error_meta(err_str: &str) -> (String, Option<u64>, bool) {
 async fn ask_model(app: tauri::AppHandle, payload: AskModelPayload, state: State<'_, AppState>) -> Result<Value, String> {
     policy::set_global_read_only(current_policy(&state) == policy::ExecutionMode::ReadOnly);
     api::set_active_stall_timeout_secs(payload.stall_timeout_secs);
-    let ws = state.workspace.lock().ok().and_then(|g| g.clone());
+    let mut ws = state.workspace.lock().ok().and_then(|g| g.clone());
+    if let Some(raw_ws) = payload.workspace_path.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+        let cand = oauth::strip_win_verbatim(PathBuf::from(raw_ws));
+        if cand.is_dir() {
+            let clean = oauth::strip_win_verbatim(cand.canonicalize().unwrap_or(cand));
+            if ws.as_ref() != Some(&clean) {
+                if let Ok(mut guard) = state.workspace.lock() {
+                    *guard = Some(clean.clone());
+                }
+            }
+            ws = Some(clean);
+        }
+    }
     let req_id = payload.req_id.as_deref().unwrap_or("");
     if !req_id.is_empty() {
         if let Some(prev) = router::check_idempotency(req_id) {
@@ -2272,6 +2314,7 @@ pub fn run() {
             bridge_regenerate_token,
             bridge_sync_desktop_chats,
             open_folder,
+            set_workspace,
             write_file,
             run_shell,
             optimize_prompt,

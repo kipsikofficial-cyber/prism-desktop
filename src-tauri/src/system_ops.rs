@@ -107,9 +107,11 @@ pub fn get_system_metrics(workspace: Option<&Path>) -> Value {
 }
 
 pub fn list_workspace_files(workspace: &Path) -> Result<Value, String> {
-    let canonical = workspace
-        .canonicalize()
-        .map_err(|e| format!("Недоступная папка проекта: {e}"))?;
+    let canonical = crate::oauth::strip_win_verbatim(
+        workspace
+            .canonicalize()
+            .map_err(|e| format!("Недоступная папка проекта: {e}"))?,
+    );
     let mut items = Vec::new();
 
     for entry in WalkDir::new(&canonical)
@@ -175,9 +177,10 @@ pub fn open_in_terminal(workspace: Option<&Path>) -> Result<Value, String> {
         Some(ws) => ws.to_path_buf(),
         None => dirs::home_dir().ok_or_else(|| "Не найдена рабочая или домашняя папка".to_string())?,
     };
-    let canonical = dir
-        .canonicalize()
-        .map_err(|e| format!("Не удалось открыть папку: {e}"))?;
+    let canonical = crate::oauth::strip_win_verbatim(
+        dir.canonicalize()
+            .map_err(|e| format!("Не удалось открыть папку: {e}"))?,
+    );
     let dir_str = canonical.to_string_lossy().to_string();
 
     #[cfg(target_os = "macos")]
@@ -212,9 +215,11 @@ pub fn open_in_terminal(workspace: Option<&Path>) -> Result<Value, String> {
 }
 
 pub fn create_checkpoint(workspace: &Path, label: &str) -> Result<Value, String> {
-    let canonical = workspace
-        .canonicalize()
-        .map_err(|e| format!("Недоступная папка проекта: {e}"))?;
+    let canonical = crate::oauth::strip_win_verbatim(
+        workspace
+            .canonicalize()
+            .map_err(|e| format!("Недоступная папка проекта: {e}"))?,
+    );
     let ts = unix_secs();
     let clean_label = {
         let t = label.trim();
@@ -276,9 +281,11 @@ pub fn create_checkpoint(workspace: &Path, label: &str) -> Result<Value, String>
 }
 
 pub fn list_checkpoints(workspace: &Path) -> Result<Value, String> {
-    let canonical = workspace
-        .canonicalize()
-        .map_err(|e| format!("Недоступная папка проекта: {e}"))?;
+    let canonical = crate::oauth::strip_win_verbatim(
+        workspace
+            .canonicalize()
+            .map_err(|e| format!("Недоступная папка проекта: {e}"))?,
+    );
     let base = canonical.join(CHECKPOINT_DIR);
     if !base.exists() {
         return Ok(json!({ "checkpoints": [] }));
@@ -305,9 +312,11 @@ pub fn restore_checkpoint(workspace: &Path, id: &str) -> Result<Value, String> {
     if !is_safe_cp_id(id) {
         return Err("Некорректный идентификатор чекпоинта".to_string());
     }
-    let canonical = workspace
-        .canonicalize()
-        .map_err(|e| format!("Недоступная папка проекта: {e}"))?;
+    let canonical = crate::oauth::strip_win_verbatim(
+        workspace
+            .canonicalize()
+            .map_err(|e| format!("Недоступная папка проекта: {e}"))?,
+    );
     let files_dir = canonical.join(CHECKPOINT_DIR).join(id).join("files");
     if !files_dir.is_dir() {
         return Err("Снимок не найден в .prism-checkpoints".to_string());

@@ -476,6 +476,7 @@
   const TAURI_CMD_MAP = {
     getEnvInfo: 'get_env_info',
     openFolder: 'open_folder',
+    setWorkspace: 'set_workspace',
     writeFile: 'write_file',
     runShell: 'run_shell',
     saveApiKey: 'save_api_key',
@@ -9758,6 +9759,7 @@
               const img = (u?.attachments || []).find(a => a?.kind === 'image' && a.base64);
               return img ? (img.mime || 'image/png') : null;
             })(),
+            workspace_path: !isPersonalChatOnly ? (state.nativeFolder?.path || null) : null,
             auto_failover: (botMsg.effort === 4 && isContinuousEligibleModel(curMod)) ? false : (window.PrismV7?.state?.routing?.auto_failover !== false)
           };
           let res;
@@ -14179,7 +14181,21 @@ ${execThoughtOnly}`;
   $('voiceStopBtn').addEventListener('click', toggleVoice);
   $('voiceInsertBtn').addEventListener('click', () => { $('composerInput').value = 'Проверь обновлённый макет в редакторе и сделай чекпоинт'; resizeComposer(); updateSendBtn(); toggleVoice(); });
   $('envPill').addEventListener('click', e => { e.stopPropagation(); smallMenu($('envPill'), ['Этот компьютер','Локальный контейнер','Удалённая среда'].map(x => [x, state.env === x, () => { state.env = x; $('envLbl').textContent = x; }])); });
-  $('projPill').addEventListener('click', e => { e.stopPropagation(); smallMenu($('projPill'), [['Без проекта', state.projectId === null, () => { state.projectId = null; renderSidebar(); }], ...state.projects.map(p => [p.name, state.projectId === p.id, () => { state.projectId = p.id; renderSidebar(); }]), ['+ Новый проект…', false, openFolder]]); });
+  function syncNativeWorkspacePath(wsPath, wsName) {
+    if (!IS_TAURI || !wsPath) return;
+    nativeCall('setWorkspace', { path: wsPath }).then(res => {
+      if (res?.path) {
+        state.nativeFolder = { name: res.name || wsName || state.nativeFolder?.name || 'workspace', path: res.path };
+        if (res.files && Object.keys(res.files).length && (!state.files || !Object.keys(state.files).length)) {
+          const map = {};
+          Object.keys(res.files).forEach(k => { map[k] = { base: res.files[k], content: res.files[k] }; });
+          state.files = map;
+          renderEditor();
+        }
+      }
+    }).catch(() => {});
+  }
+  $('projPill').addEventListener('click', e => { e.stopPropagation(); smallMenu($('projPill'), [['Без проекта', state.projectId === null, () => { state.projectId = null; renderSidebar(); }], ...state.projects.map(p => [p.name, state.projectId === p.id, () => { state.projectId = p.id; if (p.path) { state.nativeFolder = { name: p.name, path: p.path }; syncNativeWorkspacePath(p.path, p.name); } renderSidebar(); save(); }]), ['+ Новый проект…', false, openFolder]]); });
   $('agentModePill').addEventListener('click', e => { e.stopPropagation(); smallMenu($('agentModePill'), [['Планирование', state.agentMode === 'planning', () => { state.agentMode = 'planning'; $('agentModeLbl').textContent = 'Планирование'; }], ['Быстрый', state.agentMode === 'fast', () => { state.agentMode = 'fast'; $('agentModeLbl').textContent = 'Быстрый'; }]]); });
   function policyModeToWire(label) {
     if (label === 'Только чтение' || label === 'read_only') return 'read_only';
@@ -14962,12 +14978,17 @@ ${execThoughtOnly}`;
     try {
       const _sidePlAdd = (window.PrismPlugins?.getSystemPromptAddendum?.(t) || '')
         + (window.PrismCloudProjects?.getSystemPromptAddendum?.() || '');
+      const _wsPath = state.nativeFolder?.path || null;
+      const _wsFiles = Object.keys(state.files || {}).slice(0, 80);
+      const _wsHint = _wsPath ? `\nРабочая папка проекта: ${_wsPath}${_wsFiles.length ? '\nФайлы в проекте: ' + _wsFiles.join(', ') : ''}` : '';
       const res = await nativeCall('askModel', {
         provider: mod.provider,
         model: mod.api || mod.id,
-        system: String(state.s.systemPrompt || '') + _sidePlAdd,
+        system: String(state.s.systemPrompt || '') + _wsHint + _sidePlAdd,
         prompt: state.activeFile ? `Файл: ${state.activeFile}\n\n${content}\n\nВопрос: ${t}` : t,
-        engine: mod.engine || null
+        engine: mod.engine || null,
+        mode: 'work',
+        workspace_path: _wsPath
       });
       state.sideMsgs[state.sideMsgs.length - 1].t = res?.text || 'Пустой ответ.';
     } catch (e) {
@@ -15918,6 +15939,7 @@ ${execThoughtOnly}`;
         nativeCall('setExecutionPolicy', { mode: policyModeToWire(state.policy) }).catch(() => {});
       }
     }).catch(() => {});
+    if (state.nativeFolder?.path) syncNativeWorkspacePath(state.nativeFolder.path, state.nativeFolder.name);
     refreshGoogleAccount();
     loadSystemMetrics(true);
   }

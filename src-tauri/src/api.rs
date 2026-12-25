@@ -7,7 +7,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 use tauri::{AppHandle, Emitter};
-use tokio::io::AsyncReadExt;
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
 static ACTIVE_REQ_GEN: AtomicU64 = AtomicU64::new(0);
 static CANCEL_REQ_GEN: AtomicU64 = AtomicU64::new(0);
@@ -1999,10 +1999,12 @@ async fn call_via_official_cli_inner_ext(
     let path_env = crate::oauth::extended_path_env(Some(&bin));
     let work_dir = workspace_cwd
         .filter(|p| p.is_dir())
-        .map(std::path::Path::to_path_buf)
-        .or_else(default_clean_work_dir);
+        .map(|p| crate::oauth::strip_win_verbatim(p.to_path_buf()))
+        .or_else(default_clean_work_dir)
+        .map(crate::oauth::strip_win_verbatim);
 
     let mut args: Vec<String> = Vec::new();
+    let mut stdin_payload: Option<String> = None;
     if use_agy {
         let agy_model = crate::agy_session::apply_effort_to_agy_model(safe_model, effort);
         args.push("--output-format".to_string());
@@ -2033,11 +2035,16 @@ async fn call_via_official_cli_inner_ext(
                     args.push(safe_model.to_string());
                 }
                 args.push("-p".to_string());
-                args.push(combined);
+                args.push(String::new());
+                stdin_payload = Some(combined);
             }
             "openai" => {
                 args.push("exec".to_string());
                 args.push("--skip-git-repo-check".to_string());
+                if let Some(ref wd) = work_dir {
+                    args.push("-C".to_string());
+                    args.push(wd.to_string_lossy().into_owned());
+                }
                 // В неинтерактивном режиме `codex exec` без --sandbox запускается в read-only.
                 args.push("--sandbox".to_string());
                 args.push(
@@ -2060,7 +2067,9 @@ async fn call_via_official_cli_inner_ext(
                     args.push("-c".to_string());
                     args.push(format!("model_reasoning_effort=\"{eff}\""));
                 }
-                args.push(combined);
+                // Передаём промпт через stdin (`-`), чтобы на Windows никогда не было `batch file arguments are invalid`.
+                args.push("-".to_string());
+                stdin_payload = Some(combined);
             }
             "anthropic" => {
                 if !crate::policy::is_global_read_only() {
@@ -2072,7 +2081,7 @@ async fn call_via_official_cli_inner_ext(
                     args.push(safe_model.to_string());
                 }
                 args.push("-p".to_string());
-                args.push(combined);
+                stdin_payload = Some(combined);
             }
             _ => {}
         }
@@ -2081,11 +2090,17 @@ async fn call_via_official_cli_inner_ext(
     let mut attempt: u8 = 0;
     loop {
         attempt += 1;
-        let mut cmd = tokio::process::Command::new(&bin);
-        cmd.args(&args)
+        let (resolved_prog, pre_args) = crate::oauth::resolve_windows_cli_command(&bin);
+        let mut cmd = tokio::process::Command::new(&resolved_prog);
+        cmd.args(&pre_args)
+            .args(&args)
             .env("PATH", &path_env)
             .env("NO_COLOR", "1")
-            .stdin(std::process::Stdio::null())
+            .stdin(if stdin_payload.is_some() {
+                std::process::Stdio::piped()
+            } else {
+                std::process::Stdio::null()
+            })
             .stdout(std::process::Stdio::piped())
             .stderr(std::process::Stdio::piped())
             .kill_on_drop(true);
@@ -2107,6 +2122,14 @@ async fn call_via_official_cli_inner_ext(
         let mut child = cmd
             .spawn()
             .map_err(|e| format!("{label}: ошибка запуска процесса ({})", crate::oauth::redact_secrets(&e.to_string())))?;
+        if let Some(payload_text) = stdin_payload.clone() {
+            if let Some(mut stdin_h) = child.stdin.take() {
+                tokio::spawn(async move {
+                    let _ = stdin_h.write_all(payload_text.as_bytes()).await;
+                    let _ = stdin_h.shutdown().await;
+                });
+            }
+        }
         let mut stdout_h = child.stdout.take();
         let mut stderr_h = child.stderr.take();
         let started = tokio::time::Instant::now();

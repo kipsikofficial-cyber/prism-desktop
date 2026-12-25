@@ -1033,6 +1033,78 @@ pub(crate) fn apply_isolated_cli_env(cmd: &mut TokioCommand, provider: &str, iso
     }
 }
 
+pub(crate) fn strip_win_verbatim(path: PathBuf) -> PathBuf {
+    #[cfg(target_os = "windows")]
+    {
+        let s = path.to_string_lossy();
+        if let Some(rest) = s.strip_prefix(r#"\\?\UNC\"#) {
+            return PathBuf::from(format!(r#"\\{rest}"#));
+        }
+        if let Some(rest) = s.strip_prefix(r#"\\?\"#) {
+            return PathBuf::from(rest);
+        }
+    }
+    path
+}
+
+/// На Windows разворачивает npm-обёртки `.cmd`/`.bat` в прямой запуск `.exe` или `node.exe <script.js>`,
+/// чтобы избежать ошибки Rust `batch file arguments are invalid` и лимита 8191 символ у `cmd.exe`.
+pub(crate) fn resolve_windows_cli_command(bin: &Path) -> (PathBuf, Vec<String>) {
+    #[cfg(target_os = "windows")]
+    {
+        let ext = bin
+            .extension()
+            .and_then(|e| e.to_str())
+            .map(|e| e.to_ascii_lowercase())
+            .unwrap_or_default();
+        if ext == "cmd" || ext == "bat" {
+            let exe_sibling = bin.with_extension("exe");
+            if is_executable_file(&exe_sibling) {
+                return (strip_win_verbatim(exe_sibling), Vec::new());
+            }
+            if let Ok(raw) = std::fs::read_to_string(bin) {
+                let parent = bin.parent().unwrap_or_else(|| Path::new("."));
+                let mut js_target: Option<PathBuf> = None;
+                for token in raw.split('"') {
+                    let t = token.trim();
+                    let low = t.to_ascii_lowercase();
+                    if low.ends_with(".js") || low.ends_with(".mjs") || low.ends_with(".cjs") {
+                        let rel = t
+                            .replace(r#"%dp0%\"#, "")
+                            .replace("%dp0%/", "")
+                            .replace("%~dp0", "")
+                            .replace("%dp0%", "");
+                        let cand = parent.join(rel.trim_start_matches(['\\', '/']));
+                        if cand.is_file() {
+                            js_target = Some(strip_win_verbatim(cand));
+                            break;
+                        }
+                    }
+                }
+                if let Some(script) = js_target {
+                    let mut node_cands: Vec<PathBuf> = vec![parent.join("node.exe")];
+                    for dir in extended_path_env(Some(bin)).split(';') {
+                        if !dir.is_empty() {
+                            node_cands.push(PathBuf::from(dir).join("node.exe"));
+                        }
+                    }
+                    if let Some(node_exe) = node_cands.into_iter().find(|p| is_executable_file(p)) {
+                        return (
+                            strip_win_verbatim(node_exe),
+                            vec![script.to_string_lossy().into_owned()],
+                        );
+                    }
+                }
+            }
+        }
+        return (strip_win_verbatim(bin.to_path_buf()), Vec::new());
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        (bin.to_path_buf(), Vec::new())
+    }
+}
+
 pub(crate) fn configure_hidden_window(cmd: &mut TokioCommand) {
     #[cfg(target_os = "windows")]
     {
@@ -1135,6 +1207,7 @@ pub fn extended_path_env(extra_bin: Option<&Path>) -> String {
             push_unique_dir(&mut parts, lb.join("agy").join("bin"));
             push_unique_dir(&mut parts, lb.join("Antigravity"));
             push_unique_dir(&mut parts, lb.join("Programs").join("claude"));
+            push_unique_dir(&mut parts, lb.join("Programs").join("OpenAI").join("Codex").join("bin"));
             push_unique_dir(&mut parts, lb.join("pnpm"));
             push_unique_dir(&mut parts, lb.join("Volta").join("bin"));
             push_unique_dir(&mut parts, lb.join("fnm_multishells"));

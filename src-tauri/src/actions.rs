@@ -1323,7 +1323,7 @@ pub(crate) async fn fetch_public_url(_shared: &Client, url: &str) -> Result<Valu
 
 pub fn read_workspace_snapshot(root: &Path) -> Value {
     let mut files = BTreeMap::new();
-    let canonical_root = root.canonicalize().unwrap_or_else(|_| root.to_path_buf());
+    let canonical_root = crate::oauth::strip_win_verbatim(root.canonicalize().unwrap_or_else(|_| root.to_path_buf()));
     let walker = WalkDir::new(&canonical_root).max_depth(6).into_iter().filter_entry(|e| {
         if e.depth() == 0 {
             return true;

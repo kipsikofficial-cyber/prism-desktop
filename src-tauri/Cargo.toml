@@ -1,6 +1,6 @@
 [package]
 name = "prism-black-ru"
-version = "9.3.17"
+version = "9.3.18"
 description = "Independent OLED AI desktop workspace built with Rust and Tauri v2 for macOS & Windows"
 edition = "2021"
 license = "MIT"

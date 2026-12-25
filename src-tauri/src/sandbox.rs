@@ -119,7 +119,7 @@ fn resolve_workspace_dir(workspace: Option<&str>) -> Result<PathBuf, String> {
         if !trimmed.is_empty() {
             let p = PathBuf::from(trimmed);
             if p.is_dir() {
-                return fs::canonicalize(&p).map_err(|e| format!("Неверный путь проекта: {e}"));
+                return fs::canonicalize(&p).map(crate::oauth::strip_win_verbatim).map_err(|e| format!("Неверный путь проекта: {e}"));
             }
         }
     }
@@ -127,7 +127,7 @@ fn resolve_workspace_dir(workspace: Option<&str>) -> Result<PathBuf, String> {
         .unwrap_or_else(|| PathBuf::from("."))
         .join(".prism-black-sandbox");
     fs::create_dir_all(&fallback).map_err(|e| format!("Не удалось создать папку песочницы: {e}"))?;
-    fs::canonicalize(&fallback).map_err(|e| e.to_string())
+    fs::canonicalize(&fallback).map(crate::oauth::strip_win_verbatim).map_err(|e| e.to_string())
 }
 
 fn validate_image_name(raw: Option<&str>) -> String {

@@ -1,6 +1,6 @@
 #!/bin/bash
 set -euo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 
 echo "Generating deterministic CHECKSUMS.sha256..."
 python3 - << 'PYEOF'

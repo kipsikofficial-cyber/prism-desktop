@@ -265,8 +265,10 @@ fn spawn_resident_agy(
         args.push(cid.trim().to_string());
     }
 
-    let mut cmd = Command::new(&bin);
-    cmd.args(&args)
+    let (resolved_bin, pre_args) = crate::oauth::resolve_windows_cli_command(&bin);
+    let mut cmd = Command::new(&resolved_bin);
+    cmd.args(&pre_args)
+        .args(&args)
         .env("PATH", &path_env)
         .env("NO_COLOR", "1")
         .stdin(Stdio::piped())
@@ -277,7 +279,7 @@ fn spawn_resident_agy(
     crate::oauth::configure_hidden_window(&mut cmd);
     crate::actions::configure_process_group(&mut cmd);
     if let Some(wd) = work_dir {
-        cmd.current_dir(wd);
+        cmd.current_dir(crate::oauth::strip_win_verbatim(wd.to_path_buf()));
     }
 
     let mut child = cmd.spawn().map_err(|e| {
